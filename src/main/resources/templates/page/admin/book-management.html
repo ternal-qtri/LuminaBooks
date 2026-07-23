@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/admin-layout}">
+<head>
+    <title>Quản Lý Sách | Admin Lumina</title>
+</head>
+<body>
+    <div layout:fragment="content">
+    <div class="p-4 flex-grow-1">
+      
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold mb-0" style="font-family: var(--font-heading);">Quản Lý Sách</h3>
+        <a th:href="@{/admin/book-form}" class="btn btn-primary shadow-sm btn-sm px-3"><i class="fa-solid fa-plus me-2"></i> Thêm Sách Mới</a>
+      </div>
+
+      <div class="card border-0 shadow-sm rounded-md p-3 mb-4">
+        <form th:action="@{/admin/book-management}" method="get">
+          <div class="row g-3">
+            <div class="col-md-5">
+              <div class="input-group">
+                <span class="input-group-text bg-white"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
+                <input type="text" name="keyword" th:value="${keyword}" class="form-control border-start-0 ps-0" placeholder="Tìm theo tên sách...">
+              </div>
+            </div>
+            <div class="col-md-5">
+              <select name="categoryId" class="form-select">
+                <option value="">Tất cả thể loại</option>
+                <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}" th:selected="${cat.id == categoryId}"></option>
+              </select>
+            </div>
+            <div class="col-md-2">
+              <button type="submit" class="btn btn-outline-secondary w-100">Lọc / Tìm kiếm</button>
+            </div>
+          </div>
+        </form>
+      </div>
+      
+      <div class="card border-0 shadow-sm rounded-md overflow-hidden mb-4">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0" style="font-size: 0.9rem;">
+            <thead class="table-light text-muted">
+              <tr>
+                <th class="fw-medium py-3 ps-4" style="width: 50px;">ID</th>
+                <th class="fw-medium py-3">Tên Sách</th>
+                <th class="fw-medium py-3">Thể Loại</th>
+                <th class="fw-medium py-3">Giá</th>
+                <th class="fw-medium py-3">Tồn Kho</th>
+                <th class="fw-medium py-3">Trạng Thái</th>
+                <th class="fw-medium py-3 pe-4 text-end">Hành Động</th>
+              </tr>
+            </thead>
+            <tbody>
+              
+              <tr th:each="book : ${bookPage.content}">
+                <td class="ps-4 fw-bold" th:text="${book.id}">1</td>
+                <td>
+                  <div class="d-flex align-items-center gap-3">
+                    <img th:if="${book.image != null}" th:src="${book.image}" alt="Book" width="40" class="rounded-sm shadow-sm" style="aspect-ratio: 3/4; object-fit: cover;">
+                    <img th:unless="${book.image != null}" src="https://via.placeholder.com/100x150?text=No+Image" alt="Book" width="40" class="rounded-sm shadow-sm" style="aspect-ratio: 3/4; object-fit: cover;">
+                    <div>
+                      <h6 class="mb-0 fw-bold" th:text="${book.title}">Bệnh Nhân Câm Lặng</h6>
+                    </div>
+                  </div>
+                </td>
+                <td th:text="${book.category.name}">Tiểu thuyết</td>
+                <td class="fw-bold" th:text="${'$' + book.price}">$24.00</td>
+                <td>
+                  <span th:if="${book.quantity > 0}" th:text="${book.quantity}">145</span>
+                  <span th:if="${book.quantity <= 0}" class="text-danger fw-bold">0</span>
+                </td>
+                <td>
+                  <span th:if="${book.isActive}" class="badge bg-success px-2 py-1 rounded-sm">Hoạt Động</span>
+                  <span th:unless="${book.isActive}" class="badge bg-secondary px-2 py-1 rounded-sm">Đã Ẩn</span>
+                </td>
+                <td class="pe-4 text-end">
+                  <a th:href="@{/admin/book-form/{id}(id=${book.id})}" class="btn btn-sm btn-outline-primary border-0 me-1"><i class="fa-solid fa-pen"></i></a>
+                  <a th:href="@{/admin/book-delete/{id}(id=${book.id})}" onclick="return confirm('Xóa sách này?')" class="btn btn-sm btn-outline-danger border-0"><i class="fa-solid fa-trash"></i></a>
+                </td>
+              </tr>
+              <tr th:if="${bookPage.empty}">
+                <td colspan="7" class="text-center text-muted py-4">Không tìm thấy sách nào.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      
+      <!-- Pagination -->
+      <nav aria-label="Page navigation" class="d-flex justify-content-between align-items-center" th:if="${totalPages > 1}">
+        <span class="text-muted small">
+          Trang <span th:text="${currentPage}"></span> / <span th:text="${totalPages}"></span>
+        </span>
+        <ul class="pagination pagination-sm mb-0">
+          <li class="page-item" th:classappend="${currentPage == 1} ? 'disabled'">
+            <a class="page-link border-0 text-muted" th:href="@{/admin/book-management(page=${currentPage - 1}, keyword=${keyword}, categoryId=${categoryId})}">Trước</a>
+          </li>
+          <li class="page-item" th:each="i : ${#numbers.sequence(1, totalPages)}" th:classappend="${i == currentPage} ? 'active'">
+            <a class="page-link border-0 mx-1" th:classappend="${i == currentPage} ? 'bg-primary text-white rounded-sm' : 'text-dark'" 
+               th:href="@{/admin/book-management(page=${i}, keyword=${keyword}, categoryId=${categoryId})}" th:text="${i}">1</a>
+          </li>
+          <li class="page-item" th:classappend="${currentPage == totalPages} ? 'disabled'">
+            <a class="page-link border-0 text-primary" th:href="@{/admin/book-management(page=${currentPage + 1}, keyword=${keyword}, categoryId=${categoryId})}">Sau</a>
+          </li>
+        </ul>
+      </nav>
+
+    </div>
+    </div>
+</body>
+</html>

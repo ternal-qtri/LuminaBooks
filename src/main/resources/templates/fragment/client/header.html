@@ -1,0 +1,276 @@
+<header class="site-header" th:fragment="header">
+  <div class="container d-flex align-items-center justify-content-between">
+
+    <a th:href="@{/}" class="navbar-brand text-primary fw-bold fs-4 d-flex align-items-center gap-2">
+      <i class="fa-solid fa-book-open"></i>
+      <span style="font-family: var(--font-heading);">Lumina</span>
+    </a>
+
+
+    <nav class="d-none d-md-flex gap-4">
+      <a th:href="@{/}" class="nav-link active fw-bold text-primary">Trang Chủ</a>
+      <a th:href="@{/catalog}" class="nav-link">Danh Mục</a>
+      <a href="#" class="nav-link">Thể Loại</a>
+      <a href="#" class="nav-link">Tác Giả</a>
+      <a href="#" class="nav-link">Về Chúng Tôi</a>
+    </nav>
+
+
+    <div class="d-flex align-items-center gap-md">
+      <div class="header-search d-md-block">
+        <input type="text" class="form-control" placeholder="Tìm kiếm sách...">
+        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+      </div>
+
+      <div class="d-flex align-items-center gap-sm">
+        <a th:href="@{/cart}" class="btn btn-outline-primary border-0 px-2 position-relative" data-bs-toggle="tooltip"
+          title="Giỏ Hàng">
+          <i class="fa-solid fa-bag-shopping fs-5"></i>
+          <span class="badge-custom" id="header-cart-count" th:text="${cartCount != null ? cartCount : 0}">0</span>
+        </a>
+
+        <!-- Notification Dropdown -->
+        <div class="dropdown" sec:authorize="isAuthenticated()">
+          <a href="#" class="btn btn-outline-primary border-0 px-2 position-relative" data-bs-toggle="dropdown"
+            aria-expanded="false" id="notificationDropdownToggle">
+            <i class="fa-regular fa-bell fs-5"></i>
+            <span class="badge-custom bg-danger text-white" id="notificationBadge" style="display: none;">0</span>
+          </a>
+          
+          <div class="dropdown-menu dropdown-menu-end shadow-lg border-0 p-0 rounded-md notification-dropdown"
+            aria-labelledby="notificationDropdownToggle" style="width: 360px; font-family: var(--font-body);">
+            <div class="bg-section border-bottom border-light py-3 px-3 d-flex justify-content-between align-items-center rounded-top">
+              <h6 class="mb-0 fw-bold text-primary">
+                <i class="fa-regular fa-bell me-2 text-accent"></i> Thông Báo Của Bạn
+              </h6>
+            </div>
+            
+            <div class="p-0" id="notificationList" style="min-height: 250px; max-height: 400px; overflow-y: auto;">
+              <style>
+                .hover-bg-light:hover {
+                  background-color: var(--bg-section);
+                  transition: background-color 0.2s ease;
+                }
+                .cursor-pointer {
+                  cursor: pointer;
+                }
+                .notification-read {
+                  opacity: 0.7;
+                }
+              </style>
+              <!-- Notification items will be loaded here via AJAX -->
+              <div class="text-center p-4 text-muted" id="notificationLoading">
+                <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+                <span class="ms-2">Đang tải...</span>
+              </div>
+            </div>
+            
+            <div class="border-top border-light py-2 px-3 bg-section d-flex justify-content-between align-items-center rounded-bottom">
+              <div>
+                <button class="btn btn-sm btn-outline-secondary border-0 px-2" id="prevNotifPage" disabled><i class="fa-solid fa-chevron-left"></i></button>
+                <span class="small text-muted mx-1" id="notifPageInfo">1 / 1</span>
+                <button class="btn btn-sm btn-outline-secondary border-0 px-2" id="nextNotifPage" disabled><i class="fa-solid fa-chevron-right"></i></button>
+              </div>
+              <a href="#" class="text-primary text-decoration-none small fw-bold">Xem tất cả <i class="fa-solid fa-arrow-right ms-1"></i></a>
+            </div>
+          </div>
+        </div>
+
+        <!-- If Not Authenticated -->
+        <div class="d-flex align-items-center ms-2" sec:authorize="!isAuthenticated()">
+           <a th:href="@{/auth/login}" class="btn btn-outline-primary border-0 fw-bold me-2">Đăng nhập</a>
+           <a th:href="@{/auth/register}" class="btn btn-primary fw-bold rounded-sm px-3">Đăng ký</a>
+        </div>
+
+        <!-- If Authenticated -->
+        <div class="dropdown ms-2" sec:authorize="isAuthenticated()">
+          <a href="#" class="d-block link-dark text-decoration-none dropdown-toggle border-0 bg-transparent"
+            id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+            <img th:src="@{'https://ui-avatars.com/api/?name=' + ${#authentication.principal.fullname} + '&background=f1f1f1'}" alt="User"
+              class="rounded-circle" width="36" height="36">
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end shadow-sm border-light mt-2 rounded-md"
+            aria-labelledby="userDropdown">
+            <li>
+              <h6 class="dropdown-header text-primary fw-bold" th:text="'Xin chào, ' + ${#authentication.principal.fullname}">Xin chào, Nguyễn Văn A</h6>
+            </li>
+            <li><a class="dropdown-item py-2" th:href="@{/profile}"><i class="fa-regular fa-user me-2 text-muted"></i> Hồ sơ cá
+                nhân</a></li>
+            <li><a class="dropdown-item py-2" th:href="@{/my-orders}"><i class="fa-solid fa-box-open me-2 text-muted"></i> Đơn hàng
+                của tôi</a></li>
+            <li sec:authorize="hasRole('ADMIN')">
+              <a class="dropdown-item py-2" th:href="@{/admin/dashboard}">
+                <i class="fa-solid fa-gear me-2 text-primary"></i> Trang quản trị
+              </a>
+            </li>
+            <li>
+              <hr class="dropdown-divider">
+            </li>
+            <li>
+              <form th:action="@{/auth/logout}" method="post" class="m-0 p-0">
+                <button type="submit" class="dropdown-item py-2 text-danger fw-bold border-0 bg-transparent w-100 text-start">
+                  <i class="fa-solid fa-arrow-right-from-bracket me-2"></i> Đăng xuất
+                </button>
+              </form>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+
+    <script th:inline="javascript">
+      document.addEventListener('DOMContentLoaded', function() {
+        const notifModal = document.getElementById('notificationModal');
+        const notifBadge = document.getElementById('notificationBadge');
+        const notifList = document.getElementById('notificationList');
+        const notifLoading = document.getElementById('notificationLoading');
+        const prevBtn = document.getElementById('prevNotifPage');
+        const nextBtn = document.getElementById('nextNotifPage');
+        const pageInfo = document.getElementById('notifPageInfo');
+        
+        let currentPage = 0;
+        const pageSize = 3;
+        let totalPages = 0;
+
+        function loadUnreadCount() {
+          fetch('/api/notifications/unread-count')
+            .then(res => res.json())
+            .then(data => {
+              if (data && data.count !== undefined) {
+                if (data.count > 0) {
+                  notifBadge.style.display = 'inline-block';
+                  notifBadge.innerText = data.count > 99 ? '99+' : data.count;
+                } else {
+                  notifBadge.style.display = 'none';
+                }
+              }
+            })
+            .catch(err => console.error('Error loading notification count', err));
+        }
+
+        function loadNotifications(page) {
+          notifList.innerHTML = notifLoading.outerHTML; // show loading
+          fetch(`/api/notifications?page=${page}&size=${pageSize}`)
+            .then(res => res.json())
+            .then(data => {
+              if (data && data.content) {
+                renderNotifications(data.content);
+                currentPage = data.number;
+                totalPages = data.totalPages;
+                
+                pageInfo.innerText = totalPages > 0 ? `${currentPage + 1} / ${totalPages}` : '1 / 1';
+                prevBtn.disabled = currentPage === 0;
+                nextBtn.disabled = currentPage >= totalPages - 1;
+              }
+            })
+            .catch(err => {
+              console.error('Error loading notifications', err);
+              notifList.innerHTML = '<div class="p-4 text-center text-danger">Có lỗi xảy ra khi tải thông báo.</div>';
+            });
+        }
+
+        function renderNotifications(notifications) {
+          if (notifications.length === 0) {
+            notifList.innerHTML = '<div class="p-5 text-center text-muted"><i class="fa-regular fa-bell-slash fs-1 mb-3"></i><br>Bạn không có thông báo nào.</div>';
+            return;
+          }
+          
+          let html = '';
+          notifications.forEach(notif => {
+            const isReadClass = notif.isRead ? 'notification-read text-muted' : 'fw-bold';
+            const iconBg = notif.title.toLowerCase().includes('hủy') ? 'bg-danger' : 'bg-primary';
+            const icon = notif.title.toLowerCase().includes('hủy') ? 'fa-xmark' : 'fa-box';
+            
+            // Format date basic
+            const date = new Date(notif.createdAt);
+            const dateStr = date.toLocaleDateString('vi-VN') + ' ' + date.toLocaleTimeString('vi-VN', {hour: '2-digit', minute:'2-digit'});
+
+            html += `
+              <div class="p-3 border-bottom border-light d-flex gap-3 hover-bg-light cursor-pointer notif-item" data-id="${notif.id}" data-read="${notif.isRead}">
+                <div class="${iconBg} text-white rounded-circle d-flex align-items-center justify-content-center"
+                  style="width: 40px; height: 40px; flex-shrink: 0;">
+                  <i class="fa-solid ${icon}"></i>
+                </div>
+                <div>
+                  <p class="mb-1 fs-6 ${isReadClass}">${notif.title}</p>
+                  <p class="mb-1 small" style="line-height: 1.4; ${notif.isRead ? '' : 'color: #333; font-weight: 500;'}">${notif.content}</p>
+                  <span class="text-primary small fw-medium" style="font-size: 0.75rem;">${dateStr}</span>
+                </div>
+              </div>
+            `;
+          });
+          notifList.innerHTML = html;
+
+          // Attach click events
+          document.querySelectorAll('.notif-item').forEach(item => {
+            item.addEventListener('click', function() {
+              const id = this.getAttribute('data-id');
+              const isRead = this.getAttribute('data-read') === 'true';
+              
+              if (!isRead) {
+                // Mark as read API call
+                fetch(`/api/notifications/${id}/read`, {
+                  method: 'POST',
+                  headers: {
+                    'Content-Type': 'application/json'
+                  }
+                })
+                .then(res => {
+                  if (res.ok) {
+                    this.setAttribute('data-read', 'true');
+                    const title = this.querySelector('p.fs-6');
+                    const content = this.querySelector('p.small');
+                    title.classList.remove('fw-bold');
+                    title.classList.add('notification-read', 'text-muted');
+                    content.style.color = '';
+                    content.style.fontWeight = '';
+                    loadUnreadCount();
+                  }
+                });
+              }
+            });
+          });
+        }
+
+        if (notifBadge) {
+          loadUnreadCount();
+          // Periodically update unread count every minute
+          setInterval(loadUnreadCount, 60000);
+        }
+
+        const notifDropdownToggle = document.getElementById('notificationDropdownToggle');
+        if (notifDropdownToggle) {
+          notifDropdownToggle.addEventListener('show.bs.dropdown', function () {
+            currentPage = 0;
+            loadNotifications(currentPage);
+          });
+          
+          // Prevent closing when clicking inside the dropdown
+          const notifDropdownMenu = document.querySelector('.notification-dropdown');
+          if (notifDropdownMenu) {
+             notifDropdownMenu.addEventListener('click', function(e) {
+               e.stopPropagation();
+             });
+          }
+          
+          prevBtn.addEventListener('click', function() {
+            if (currentPage > 0) {
+              loadNotifications(currentPage - 1);
+            }
+          });
+          
+          nextBtn.addEventListener('click', function() {
+            if (currentPage < totalPages - 1) {
+              loadNotifications(currentPage + 1);
+            }
+          });
+        }
+      });
+    </script>
+</header>
+
+
+</div>

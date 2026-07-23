@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+  layout:decorate="~{layout/client-layout}">
+
+<head>
+  <title>Trang Chủ | Lumina</title>
+</head>
+
+<body>
+  <div layout:fragment="content">
+
+    <section class="hero-story-book">
+      <div class="hero-book-container">
+
+
+        <div class="book-cover-back"></div>
+
+
+        <div class="book-page-left">
+
+          <img src="https://images.unsplash.com/photo-1481627834876-b7833e8f5570?auto=format&fit=crop&q=80&w=800&h=1200"
+            alt="Library Art" class="w-100 h-100 object-fit-cover" style="opacity: 0.9;">
+
+          <div
+            class="position-absolute top-0 start-0 w-100 h-100 bg-white bg-opacity-75 d-flex flex-column align-items-center justify-content-center p-5 text-center">
+            <i class="fa-solid fa-feather-pointed fs-1 mb-4 text-primary"></i>
+            <p class="fst-italic fs-4 text-primary mb-3" style="font-family: var(--font-heading); line-height: 1.6;">
+              "Một căn phòng không có sách giống như một cơ thể không có linh hồn."
+            </p>
+            <span class="text-muted small text-uppercase tracking-wide fw-bold">— Marcus Tullius Cicero —</span>
+          </div>
+
+          <div class="page-shadow-left"></div>
+        </div>
+
+
+        <div class="book-page">
+          <div class="page-content p-5 d-flex flex-column justify-content-center h-100">
+            <h6 class="text-accent fw-bold text-uppercase mb-3" style="letter-spacing: 2px;">Sách Mới Phát Hành</h6>
+            <h1 class="editorial-title text-primary mb-4" style="font-size: 3.2rem; line-height: 1.1;">Nghệ
+              Thuật<br>Sống
+              Tối Giản</h1>
+            <p class="editorial-subtitle text-muted mb-5" style="font-size: 1.1rem;">
+              Khám phá tác động sâu sắc của sự đơn giản. Một hành trình xuyên suốt không gian sống hiện đại và sự tĩnh
+              lặng của tâm trí.
+            </p>
+            <div class="d-flex gap-3 align-items-center">
+
+              <a th:href="@{/catalog}" class="btn btn-primary btn-lg rounded-sm px-5 py-3 fw-bold shadow-sm">Khám Phá
+                Sách</a>
+              <a th:href="@{/book/1}" class="btn btn-outline-primary btn-lg rounded-sm px-4 py-3"
+                data-bs-toggle="tooltip" title="Đọc Thử"><i class="fa-solid fa-book-open-reader"></i></a>
+            </div>
+
+            <div class="mt-auto pt-5 border-top border-light d-flex justify-content-between align-items-center">
+              <div class="d-flex gap-2">
+                <i class="fa-solid fa-star text-accent"></i>
+                <i class="fa-solid fa-star text-accent"></i>
+                <i class="fa-solid fa-star text-accent"></i>
+                <i class="fa-solid fa-star text-accent"></i>
+                <i class="fa-solid fa-star-half-stroke text-accent"></i>
+              </div>
+              <span class="text-muted small fw-medium">4.9 / 5.0 (2.5k Đánh giá)</span>
+            </div>
+          </div>
+
+          <div class="page-shadow-right"></div>
+        </div>
+
+
+        <div class="book-cover-front">
+          <div class="front-cover-inner">
+            <div class="cover-design text-center d-flex flex-column h-100 justify-content-between">
+              <div class="pt-5">
+                <h5 class="text-accent text-uppercase tracking-wide mb-1"
+                  style="letter-spacing: 4px; font-size: 0.8rem;">
+                  Phiên Bản Đặc Biệt</h5>
+                <div class="divider mx-auto my-3"
+                  style="width: 40px; height: 1px; background-color: var(--accent-color);"></div>
+              </div>
+
+              <div>
+                <h2 class="text-white mb-2"
+                  style="font-family: var(--font-heading); font-size: 4.5rem; text-shadow: 2px 2px 4px rgba(0,0,0,0.3);">
+                  Lumina</h2>
+                <p class="text-white-50 letter-spacing-wide text-uppercase mb-0"
+                  style="font-size: 0.9rem; letter-spacing: 5px;">Thành lập 2026</p>
+              </div>
+
+              <div class="pb-5">
+                <div class="scroll-pulse mb-3">
+                  <i class="fa-solid fa-book-open fs-2 text-accent"></i>
+                </div>
+                <p class="text-white text-uppercase small fw-bold" style="letter-spacing: 2px;">Cuộn Xuống Để Mở</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+
+        <div class="book-pages-edge"></div>
+      </div>
+
+
+      <div class="hero-scroll-indicator">
+        <p class="mb-2 text-uppercase fw-semibold" style="letter-spacing: 2px;">Cuộn</p>
+        <i class="fa-solid fa-chevron-down"></i>
+      </div>
+    </section>
+
+
+    <section class="section-padding bg-section">
+      <div class="container">
+        <div class="d-flex justify-content-between align-items-end mb-5">
+          <div>
+            <h2 class="editorial-title">Sách Bán Chạy Nhất</h2>
+            <p class="text-muted">Những cuốn sách được nhiều độc giả yêu thích nhất.</p>
+          </div>
+          <a th:href="@{/catalog}" class="btn btn-outline-primary d-none d-md-inline-block">Xem Tất Cả Sách
+            <i class="fa-solid fa-arrow-right ms-2"></i></a>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-6 col-md-4 col-lg-3" th:each="book : ${topSellingBooks}">
+            <div class="book-cover-wrapper" th:onclick="'window.location.href=\'/book/' + ${book.id} + '\''" style="cursor: pointer;">
+              <img th:src="${book.image != null ? book.image : 'https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&q=80&w=400&h=600'}"
+                alt="Book" class="book-cover">
+            </div>
+            <div class="mt-3">
+              <h6 class="fw-bold mb-1">
+                <a th:href="@{'/book/' + ${book.id}}" class="text-primary text-truncate d-block" th:text="${book.title}">Tên sách</a>
+              </h6>
+              <p class="text-muted small mb-2" th:text="${book.category != null ? book.category.name : 'Chưa phân loại'}">Thể loại</p>
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="fw-bold" th:text="${#numbers.formatDecimal(book.price, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</span>
+                <form th:action="@{/cart/add}" method="post" class="m-0 p-0">
+                  <input type="hidden" name="bookId" th:value="${book.id}">
+                  <input type="hidden" name="quantity" value="1">
+                  <button type="submit" class="btn btn-sm btn-outline-primary py-1 px-2"><i class="fa-solid fa-cart-plus"></i></button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="section-padding bg-white border-top border-bottom border-light">
+      <div class="container">
+        <div class="row text-center g-4">
+          <div class="col-6 col-md-3" data-aos="fade-up" data-aos-delay="0">
+            <h2 class="editorial-title text-primary stat-number" data-count="15000">0</h2>
+            <p class="text-muted text-uppercase small fw-bold">Đầu Sách</p>
+          </div>
+          <div class="col-6 col-md-3" data-aos="fade-up" data-aos-delay="100">
+            <h2 class="editorial-title text-primary stat-number" data-count="350">0</h2>
+            <p class="text-muted text-uppercase small fw-bold">Tác Giả</p>
+          </div>
+          <div class="col-6 col-md-3" data-aos="fade-up" data-aos-delay="200">
+            <div class="d-flex justify-content-center">
+              <h2 class="editorial-title text-primary stat-number" data-count="99">0</h2>
+              <span class="editorial-title text-primary">%</span>
+            </div>
+            <p class="text-muted text-uppercase small fw-bold">Khách Hàng Hài Lòng</p>
+          </div>
+          <div class="col-6 col-md-3" data-aos="fade-up" data-aos-delay="300">
+            <div class="d-flex justify-content-center">
+              <h2 class="editorial-title text-primary stat-number" data-count="24">0</h2>
+              <span class="editorial-title text-primary">/7</span>
+            </div>
+            <p class="text-muted text-uppercase small fw-bold">Hỗ Trợ</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+  </div>
+</body>
+
+</html>

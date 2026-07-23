@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/admin-layout}">
+<head>
+    <title>Tổng Quan | Admin Lumina</title>
+</head>
+<body>
+    <div layout:fragment="content">
+    <div class="p-4 flex-grow-1">
+      
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold mb-0" style="font-family: var(--font-heading);">Bảng Điều Khiển</h3>
+        <div class="d-flex gap-2">
+          <button class="btn btn-outline-secondary bg-white shadow-sm btn-sm"><i class="fa-solid fa-download me-2"></i> Xuất Báo Cáo</button>
+          <button class="btn btn-primary shadow-sm btn-sm"><i class="fa-solid fa-calendar me-2"></i> Tháng Này</button>
+        </div>
+      </div>
+      
+      <div class="row g-4 mb-4">
+        <div class="col-sm-6 col-xl-3">
+          <div class="card stat-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+              <div>
+                <p class="text-muted small fw-bold text-uppercase mb-1">Tổng Doanh Thu</p>
+                <h3 class="fw-bold mb-0 text-primary" th:text="${#numbers.formatDecimal(totalRevenue, 1, 'POINT', 0, 'COMMA')} + ' đ'">300.000 đ</h3>
+              </div>
+              <div class="bg-primary text-white rounded p-2" style="background-color: rgba(0, 0, 120, 0.1) !important; color: var(--primary-color) !important;">
+                <i class="fa-solid fa-sack-dollar fs-5"></i>
+              </div>
+            </div>
+            <p class="mb-0 small fw-medium" th:classappend="${revenueGrowth >= 0 ? 'text-success' : 'text-danger'}">
+              <i class="fa-solid me-1" th:classappend="${revenueGrowth >= 0 ? 'fa-arrow-trend-up' : 'fa-arrow-trend-down'}"></i> 
+              <span th:text="${revenueGrowth > 0 ? '+' : ''} + ${#numbers.formatDecimal(revenueGrowth, 1, 'POINT', 1, 'COMMA')} + '%'">+15.5%</span> 
+              <span class="text-muted fw-normal ms-1">so với tháng trước</span>
+            </p>
+          </div>
+        </div>
+        
+        <div class="col-sm-6 col-xl-3">
+          <div class="card stat-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+              <div>
+                <p class="text-muted small fw-bold text-uppercase mb-1">Tổng Đơn Hàng</p>
+                <h3 class="fw-bold mb-0 text-primary" th:text="${#numbers.formatInteger(totalOrders, 0, 'POINT')}">1.240</h3>
+              </div>
+              <div class="bg-primary text-white rounded p-2" style="background-color: rgba(0, 0, 120, 0.1) !important; color: var(--primary-color) !important;">
+                <i class="fa-solid fa-cart-shopping fs-5"></i>
+              </div>
+            </div>
+            <p class="mb-0 small fw-medium" th:classappend="${ordersGrowth >= 0 ? 'text-success' : 'text-danger'}">
+              <i class="fa-solid me-1" th:classappend="${ordersGrowth >= 0 ? 'fa-arrow-trend-up' : 'fa-arrow-trend-down'}"></i> 
+              <span th:text="${ordersGrowth > 0 ? '+' : ''} + ${#numbers.formatDecimal(ordersGrowth, 1, 'POINT', 1, 'COMMA')} + '%'">+5.2%</span> 
+              <span class="text-muted fw-normal ms-1">so với tháng trước</span>
+            </p>
+          </div>
+        </div>
+        
+        <div class="col-sm-6 col-xl-3">
+          <div class="card stat-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+              <div>
+                <p class="text-muted small fw-bold text-uppercase mb-1">Khách Hàng</p>
+                <h3 class="fw-bold mb-0 text-primary" th:text="${#numbers.formatInteger(totalCustomers, 0, 'POINT')}">8.450</h3>
+              </div>
+              <div class="bg-primary text-white rounded p-2" style="background-color: rgba(0, 0, 120, 0.1) !important; color: var(--primary-color) !important;">
+                <i class="fa-solid fa-users fs-5"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-sm-6 col-xl-3">
+          <div class="card stat-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+              <div>
+                <p class="text-muted small fw-bold text-uppercase mb-1">Tổng Đầu Sách</p>
+                <h3 class="fw-bold mb-0 text-primary" th:text="${#numbers.formatInteger(totalBooks, 0, 'POINT')}">15.000</h3>
+              </div>
+              <div class="bg-primary text-white rounded p-2" style="background-color: rgba(0, 0, 120, 0.1) !important; color: var(--primary-color) !important;">
+                <i class="fa-solid fa-book fs-5"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="row g-4 mb-4">
+        <div class="col-lg-8">
+          <div class="card border-0 shadow-sm rounded-md p-4 h-100">
+            <h6 class="fw-bold mb-4">Tổng Quan Doanh Thu (6 Tháng Gần Nhất)</h6>
+            <div style="height: 300px;">
+              <canvas id="revenueChart"></canvas>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <div class="card border-0 shadow-sm rounded-md p-4 h-100">
+            <h6 class="fw-bold mb-4">Doanh Số Theo Thể Loại (Tháng Này)</h6>
+            <div style="height: 250px; display: flex; justify-content: center;">
+              <canvas id="categoryChart"></canvas>
+            </div>
+            <div id="categoryChartLegend" class="mt-4 d-flex flex-wrap justify-content-center gap-4">
+              <!-- Dynamically populated by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="card border-0 shadow-sm rounded-md overflow-hidden">
+        <div class="card-header bg-white border-bottom border-light p-4 d-flex justify-content-between align-items-center">
+          <h6 class="fw-bold mb-0">Đơn Hàng Gần Đây</h6>
+          <a th:href="@{/admin/orders}" class="btn btn-sm btn-link text-primary text-decoration-none fw-medium">Xem tất cả</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0" style="font-size: 0.9rem;">
+            <thead class="table-light text-muted">
+              <tr>
+                <th class="fw-medium py-3 ps-4">Mã ĐH</th>
+                <th class="fw-medium py-3">Khách Hàng</th>
+                <th class="fw-medium py-3">Ngày Đặt</th>
+                <th class="fw-medium py-3">Tổng Tiền</th>
+                <th class="fw-medium py-3">Trạng Thái</th>
+                <th class="fw-medium py-3 pe-4 text-end">Hành Động</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="order : ${todayOrders}">
+                <td class="ps-4 fw-medium" th:text="'#ORD-' + ${order.id}">#ORD-98243</td>
+                <td>
+                  <div class="d-flex align-items-center gap-2">
+                    <img th:src="@{'https://ui-avatars.com/api/?name=' + ${order.user.fullname} + '&background=f1f1f1'}" class="rounded-circle" width="32" height="32" alt="Avatar">
+                    <span class="fw-medium" th:text="${order.user.fullname}">Nguyễn Văn A</span>
+                  </div>
+                </td>
+                <td class="text-muted" th:text="${#temporals.format(order.createdAt, 'HH:mm - dd/MM/yyyy')}">10:45</td>
+                <td class="fw-bold" th:text="${#numbers.formatDecimal(order.totalAmount, 1, 'POINT', 0, 'COMMA')} + ' đ'">300.000 đ</td>
+                <td>
+                  <span class="badge px-2 py-1 rounded-sm"
+                        th:classappend="${order.status == 'COMPLETED' ? 'bg-success' : (order.status == 'PENDING' ? 'bg-warning text-dark' : 'bg-secondary')}"
+                        th:text="${order.status}">Đang Xử Lý</span>
+                </td>
+                <td class="pe-4 text-end">
+                  <a th:href="@{'/admin/orders/' + ${order.id}}" class="btn btn-sm btn-outline-secondary border-0"><i class="fa-solid fa-ellipsis-vertical"></i></a>
+                </td>
+              </tr>
+              <tr th:if="${#lists.isEmpty(todayOrders)}">
+                <td colspan="6" class="text-center py-4 text-muted">Không có đơn hàng nào trong hôm nay</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      
+    </div>
+    </div>
+    
+    <th:block layout:fragment="scripts">
+      <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+      <script th:inline="javascript">
+        /*<![CDATA[*/
+        const revenueLast6Months = /*[[${revenueLast6Months}]]*/ [];
+        const revenueByCategory = /*[[${revenueByCategory}]]*/ [];
+        /*]]>*/
+
+        document.addEventListener('DOMContentLoaded', function() {
+            if (revenueLast6Months && revenueLast6Months.length > 0) {
+                const revenueCtx = document.getElementById('revenueChart');
+                if (revenueCtx) {
+                    const labels6M = revenueLast6Months.map(item => 'Tháng ' + item.month + '/' + item.year);
+                    const data6M = revenueLast6Months.map(item => item.revenue);
+
+                    new Chart(revenueCtx.getContext('2d'), {
+                        type: 'bar',
+                        data: {
+                            labels: labels6M,
+                            datasets: [{
+                                label: 'Doanh thu ($)',
+                                data: data6M,
+                                backgroundColor: '#000078',
+                                borderRadius: 4,
+                                barPercentage: 0.6
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { display: false }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    grid: {
+                                        color: 'rgba(0, 0, 0, 0.05)'
+                                    }
+                                },
+                                x: {
+                                    grid: { display: false }
+                                }
+                            }
+                        }
+                    });
+                }
+            }
+
+            if (revenueByCategory && revenueByCategory.length > 0) {
+                const categoryCtx = document.getElementById('categoryChart');
+                if (categoryCtx) {
+                    const labelsCat = revenueByCategory.map(item => item.categoryName);
+                    const dataCat = revenueByCategory.map(item => item.revenue);
+                    
+                    const colors = ['#000078', '#FFD43B', '#4bc0c0', '#ff9f40', '#9966ff', '#e0e0e0'];
+
+                    new Chart(categoryCtx.getContext('2d'), {
+                        type: 'doughnut',
+                        data: {
+                            labels: labelsCat,
+                            datasets: [{
+                                data: dataCat,
+                                backgroundColor: colors.slice(0, dataCat.length),
+                                borderWidth: 0,
+                                hoverOffset: 4
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { display: false },
+                                tooltip: {
+                                    callbacks: {
+                                        label: function(context) {
+                                            let label = context.label || '';
+                                            if (label) {
+                                                label += ': ';
+                                            }
+                                            if (context.parsed !== null) {
+                                                label += new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(context.parsed);
+                                            }
+                                            return label;
+                                        }
+                                    }
+                                }
+                            },
+                            cutout: '70%'
+                        }
+                    });
+
+                    const legendContainer = document.getElementById('categoryChartLegend');
+                    if (legendContainer) {
+                        labelsCat.forEach((label, index) => {
+                            const color = colors[index % colors.length];
+                            legendContainer.innerHTML += `
+                                <div class="d-flex align-items-center gap-2 small">
+                                    <span class="badge rounded-circle p-1" style="background-color: ${color};">&nbsp;</span>
+                                    ${label}
+                                </div>
+                            `;
+                        });
+                    }
+                }
+            }
+        });
+      </script>
+    </th:block>
+</body>
+</html>

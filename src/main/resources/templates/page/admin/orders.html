@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/admin-layout}">
+<head>
+    <title>Quản Lý Đơn Hàng | Admin Lumina</title>
+</head>
+<body>
+    <div layout:fragment="content">
+
+    
+    <div class="p-4 flex-grow-1">
+      
+
+    
+    <div class="p-4 flex-grow-1">
+      
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold mb-0" style="font-family: var(--font-heading);">Quản Lý Đơn Hàng</h3>
+        <button class="btn btn-outline-secondary bg-white shadow-sm btn-sm px-3"><i class="fa-solid fa-download me-2"></i> Xuất CSV</button>
+      </div>
+
+      
+      <form th:action="@{/admin/orders}" method="get">
+      <div class="card border-0 shadow-sm rounded-md p-3 mb-4">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <div class="input-group">
+              <span class="input-group-text bg-white"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
+              <input type="text" name="keyword" th:value="${keyword}" class="form-control border-start-0 ps-0" placeholder="Tìm theo mã đơn, tên khách...">
+            </div>
+          </div>
+          <div class="col-md-3">
+            <select class="form-select" name="filterDate">
+              <option value="all" th:selected="${filterDate == 'all' or filterDate == null}">Lọc theo ngày: Gần đây</option>
+              <option value="7days" th:selected="${filterDate == '7days'}">7 ngày qua</option>
+              <option value="30days" th:selected="${filterDate == '30days'}">30 ngày qua</option>
+              <option value="this_month" th:selected="${filterDate == 'this_month'}">Tháng này</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <select class="form-select" name="status">
+              <option value="ALL" th:selected="${status == 'ALL' or status == null}">Trạng thái: Tất cả</option>
+              <option value="PENDING" th:selected="${status == 'PENDING'}">Chờ xác nhận</option>
+              <option value="PROCESSING" th:selected="${status == 'PROCESSING'}">Đang xử lý</option>
+              <option value="SHIPPING" th:selected="${status == 'SHIPPING'}">Đang giao</option>
+              <option value="COMPLETED" th:selected="${status == 'COMPLETED'}">Hoàn thành</option>
+              <option value="CANCELLED" th:selected="${status == 'CANCELLED'}">Đã hủy</option>
+            </select>
+          </div>
+          <div class="col-md-2">
+            <button type="submit" class="btn btn-outline-secondary w-100">Lọc</button>
+          </div>
+        </div>
+      </div>
+      </form>
+      
+      
+      <ul class="nav nav-tabs mb-4 border-light">
+        <li class="nav-item">
+          <a class="nav-link active text-primary fw-bold" href="#">Tất cả</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link text-muted" href="#">Chờ xác nhận <span class="badge bg-warning text-dark ms-1">12</span></a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link text-muted" href="#">Đang giao <span class="badge bg-primary ms-1">5</span></a>
+        </li>
+      </ul>
+
+      
+      <div class="card border-0 shadow-sm rounded-md overflow-hidden mb-4">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0" style="font-size: 0.9rem;">
+            <thead class="table-light text-muted">
+              <tr>
+                <th class="fw-medium py-3 ps-4" style="width: 50px;">
+                  <input class="form-check-input" type="checkbox">
+                </th>
+                <th class="fw-medium py-3">Mã Đơn Hàng</th>
+                <th class="fw-medium py-3">Khách Hàng</th>
+                <th class="fw-medium py-3">Ngày Đặt</th>
+                <th class="fw-medium py-3">Tổng Tiền</th>
+                <th class="fw-medium py-3">Thanh Toán</th>
+                <th class="fw-medium py-3">Trạng Thái</th>
+                <th class="fw-medium py-3 pe-4 text-end">Hành Động</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:if="${ordersPage.content.empty}">
+                  <td colspan="8" class="text-center py-4 text-muted">Không tìm thấy đơn hàng nào.</td>
+              </tr>
+              <tr th:each="order : ${ordersPage.content}">
+                <td class="ps-4"><input class="form-check-input" type="checkbox" th:value="${order.id}"></td>
+                <td class="fw-bold" th:text="'#ORD-' + ${order.id}">#ORD-98243</td>
+                <td>
+                  <div class="d-flex align-items-center gap-2">
+                    <img th:src="'https://ui-avatars.com/api/?name=' + ${order.user.fullname} + '&background=f1f1f1'" class="rounded-circle" width="32" height="32" alt="Avatar">
+                    <div>
+                      <span class="fw-medium d-block lh-1 mb-1" th:text="${order.user.fullname}">Nguyễn Văn A</span>
+                      <span class="text-muted small lh-1" style="font-size: 0.75rem;" th:text="${order.user.email}">nguyenvana@gmail.com</span>
+                    </div>
+                  </div>
+                </td>
+                <td class="text-muted" th:text="${#temporals.format(order.createdAt, 'HH:mm, dd/MM/yyyy')}">10:45, 12/10/2026</td>
+                <td class="fw-bold" th:text="${#numbers.formatDecimal(order.totalAmount, 1, 'POINT', 0, 'COMMA')} + ' đ'">70.500đ</td>
+                <td><span class="text-muted"><i class="fa-solid fa-money-bill-wave me-1 text-success"></i> COD</span></td>
+                <td>
+                    <span th:if="${order.status == 'PENDING'}" class="badge bg-secondary px-2 py-1 rounded-sm">Chờ Xác Nhận</span>
+                    <span th:if="${order.status == 'PROCESSING'}" class="badge bg-warning text-dark px-2 py-1 rounded-sm">Đang Xử Lý</span>
+                    <span th:if="${order.status == 'SHIPPING'}" class="badge bg-info text-dark px-2 py-1 rounded-sm">Đang Giao</span>
+                    <span th:if="${order.status == 'COMPLETED'}" class="badge bg-success px-2 py-1 rounded-sm">Hoàn Thành</span>
+                    <span th:if="${order.status == 'CANCELLED'}" class="badge bg-danger px-2 py-1 rounded-sm">Đã Hủy</span>
+                </td>
+                <td class="pe-4 text-end">
+                  <a th:href="@{/admin/order-form/{id}(id=${order.id})}" class="btn btn-sm btn-outline-success border-0" data-bs-toggle="tooltip" title="Xem Chi Tiết / Cập Nhật"><i class="fa-solid fa-pen-to-square"></i></a>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      
+      
+      <nav th:if="${ordersPage.totalPages > 1}" aria-label="Page navigation" class="d-flex justify-content-between align-items-center">
+        <span class="text-muted small" th:text="'Hiển thị trang ' + (${ordersPage.number} + 1) + ' trong số ' + ${ordersPage.totalPages} + ' trang'"></span>
+        <ul class="pagination pagination-sm mb-0">
+          <li class="page-item" th:classappend="${ordersPage.first} ? 'disabled'">
+            <a class="page-link border-0 text-muted" th:href="@{/admin/orders(page=${ordersPage.number - 1}, keyword=${keyword}, filterDate=${filterDate}, status=${status})}">Trước</a>
+          </li>
+          
+          <li class="page-item" th:each="i : ${#numbers.sequence(0, ordersPage.totalPages - 1)}" th:classappend="${i == ordersPage.number} ? 'active'">
+            <a class="page-link border-0 mx-1" th:classappend="${i == ordersPage.number} ? 'bg-primary text-white rounded-sm' : 'text-dark'" th:href="@{/admin/orders(page=${i}, keyword=${keyword}, filterDate=${filterDate}, status=${status})}" th:text="${i + 1}">1</a>
+          </li>
+          
+          <li class="page-item" th:classappend="${ordersPage.last} ? 'disabled'">
+            <a class="page-link border-0 text-primary" th:href="@{/admin/orders(page=${ordersPage.number + 1}, keyword=${keyword}, filterDate=${filterDate}, status=${status})}">Sau</a>
+          </li>
+        </ul>
+      </nav>
+
+    </div>
+    </div>
+</body>
+</html>

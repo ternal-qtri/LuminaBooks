@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/client-layout}">
+<head>
+    <title>Hồ Sơ Cá Nhân | Lumina</title>
+</head>
+<body>
+    <div layout:fragment="content">
+
+  <section class="section-padding">
+    <div class="container">
+      <div class="row g-5">
+        
+        
+        <div class="col-lg-3">
+          <div class="card border-0 shadow-sm rounded-md p-4">
+            <div class="text-center mb-4 border-bottom border-light pb-4">
+              <div class="position-relative d-inline-block mb-3">
+                <img th:src="@{'https://ui-avatars.com/api/?name=' + ${user.fullname} + '&background=000078&color=fff'}" alt="User" class="rounded-circle" width="80" height="80">
+                <button class="btn btn-sm btn-primary rounded-circle position-absolute bottom-0 end-0" style="width: 28px; height: 28px; padding: 0;"><i class="fa-solid fa-camera small"></i></button>
+              </div>
+              <h5 class="fw-bold mb-1" th:text="${user.fullname}">Nguyễn Văn A</h5>
+              <p class="text-muted small mb-0">Thành viên thân thiết</p>
+            </div>
+            
+            <ul class="nav flex-column gap-2">
+              <li class="nav-item">
+                <a class="nav-link text-primary fw-bold bg-light px-3 py-2 rounded-sm" th:href="@{/profile}"><i class="fa-regular fa-user me-2"></i> Hồ sơ cá nhân</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link text-muted px-3 py-2 rounded-sm" th:href="@{/my-orders}"><i class="fa-solid fa-box-open me-2"></i> Đơn hàng của tôi</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link text-danger px-3 py-2 rounded-sm mt-3" th:href="@{/auth/logout}"><i class="fa-solid fa-arrow-right-from-bracket me-2"></i> Đăng xuất</a>
+              </li>
+            </ul>
+          </div>
+        </div>
+        
+        
+        <div class="col-lg-9">
+          <h3 class="editorial-title mb-4">Thông Tin Cá Nhân</h3>
+          
+          <div class="card border-0 shadow-sm rounded-md p-4 mb-4">
+            <form th:action="@{/profile/update-info}" method="post">
+              <div class="row g-4">
+                <div class="col-md-6">
+                  <label class="form-label text-muted small fw-medium">Họ và tên</label>
+                  <input type="text" name="fullname" class="form-control rounded-sm p-2" th:value="${user.fullname}" required>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label text-muted small fw-medium">Số điện thoại</label>
+                  <input type="text" name="phone" class="form-control rounded-sm p-2" th:value="${user.phone}">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label text-muted small fw-medium">Email</label>
+                  <input type="email" class="form-control rounded-sm p-2" th:value="${user.email}" disabled>
+                  <div class="form-text small text-muted">Email không thể thay đổi.</div>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label text-muted small fw-medium">Địa chỉ</label>
+                  <input type="text" name="address" class="form-control rounded-sm p-2" th:value="${user.address}" placeholder="Nhập địa chỉ của bạn">
+                </div>
+                <div class="col-12 mt-4">
+                  <button type="submit" class="btn btn-primary px-4 rounded-sm">Lưu Thay Đổi</button>
+                </div>
+              </div>
+            </form>
+          </div>
+          
+          <h3 class="editorial-title mb-4">Đổi Mật Khẩu</h3>
+          <div class="card border-0 shadow-sm rounded-md p-4">
+            <form th:action="@{/profile/update-password}" method="post">
+              <div class="row g-4">
+                <div class="col-md-6">
+                  <label class="form-label text-muted small fw-medium">Mật khẩu hiện tại</label>
+                  <input type="password" name="currentPassword" class="form-control rounded-sm p-2" required>
+                </div>
+                <div class="w-100 d-none d-md-block m-0"></div> 
+                <div class="col-md-6">
+                  <label class="form-label text-muted small fw-medium">Mật khẩu mới</label>
+                  <input type="password" name="newPassword" class="form-control rounded-sm p-2" required minlength="6">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label text-muted small fw-medium">Xác nhận mật khẩu mới</label>
+                  <input type="password" name="confirmPassword" class="form-control rounded-sm p-2" required minlength="6">
+                </div>
+                <div class="col-12 mt-4">
+                  <button type="submit" class="btn btn-primary px-4 rounded-sm">Cập Nhật Mật Khẩu</button>
+                </div>
+              </div>
+            </form>
+          </div>
+          
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+    </div>
+</body>
+</html>

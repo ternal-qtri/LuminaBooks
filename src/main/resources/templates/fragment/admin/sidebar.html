@@ -1,0 +1,58 @@
+  <aside class="admin-sidebar" id="adminSidebar" th:fragment="sidebar">
+    <div class="p-4 mb-3 d-flex align-items-center justify-content-between">
+      <a th:href="@{/}" class="text-white text-decoration-none fw-bold fs-4 d-flex align-items-center gap-2">
+        <i class="fa-solid fa-book-open text-accent"></i>
+        <span style="font-family: var(--font-heading);">Lumina</span>
+      </a>
+      <button class="btn btn-link text-white d-lg-none p-0" id="closeSidebarBtn">
+        <i class="fa-solid fa-xmark fs-4"></i>
+      </button>
+    </div>
+    
+    <div class="px-4 mb-4">
+      <div class="text-uppercase text-white-50 small fw-bold mb-2" style="letter-spacing: 1px;">Quản Trị Menu</div>
+    </div>
+    
+        <nav class="d-flex flex-column gap-1">
+      <a th:href="@{/admin/dashboard}" class="sidebar-link">
+        <i class="fa-solid fa-chart-pie"></i> Tổng Quan
+      </a>
+      <a th:href="@{/admin/book-management}" class="sidebar-link">
+        <i class="fa-solid fa-book"></i> Quản Lý Sách
+      </a>
+      <a th:href="@{/admin/category-management}" class="sidebar-link">
+        <i class="fa-solid fa-tags"></i> Quản Lý Thể Loại
+      </a>
+      <a th:href="@{/admin/orders}" class="sidebar-link">
+        <i class="fa-solid fa-cart-flatbed"></i> Đơn Hàng
+      </a>
+      <a th:href="@{/admin/users}" class="sidebar-link">
+        <i class="fa-solid fa-users"></i> Khách Hàng
+      </a>
+      <a th:href="@{/admin/staff}" class="sidebar-link">
+        <i class="fa-solid fa-user-tie"></i> Nhân Viên
+      </a>
+      <a th:href="@{/admin/chat-admin}" class="sidebar-link d-flex justify-content-between align-items-center">
+        <div><i class="fa-solid fa-comments"></i> Hỗ Trợ Chat</div>
+        <span class="badge bg-danger rounded-pill">3</span>
+      </a>
+    </nav>
+    <div class="position-absolute bottom-0 w-100 p-4">
+      <a th:href="@{/auth/logout}" class="sidebar-link px-0 text-white-50 hover-white">
+        <i class="fa-solid fa-arrow-right-from-bracket"></i> Đăng Xuất
+      </a>
+    </div>
+    
+    <script>
+      document.addEventListener("DOMContentLoaded", function() {
+        const currentPath = window.location.pathname;
+        const sidebarLinks = document.querySelectorAll('#adminSidebar .sidebar-link');
+        sidebarLinks.forEach(link => {
+          const href = link.getAttribute('href');
+          if (href && href !== '#' && href !== '/' && (currentPath === href || currentPath.startsWith(href + '/'))) {
+            link.classList.add('active');
+          }
+        });
+      });
+    </script>
+  </aside>

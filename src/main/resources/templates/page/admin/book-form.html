@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/admin-layout}">
+<head>
+    <title>Thêm/Sửa Sách | Admin Lumina</title>
+</head>
+<body>
+    <div layout:fragment="content">
+    <div class="p-4 flex-grow-1">
+      <div class="d-flex align-items-center gap-3 mb-4">
+        <a th:href="@{/admin/book-management}" class="btn btn-outline-secondary border-0 btn-sm"><i class="fa-solid fa-arrow-left"></i> Trở về</a>
+        <h3 class="fw-bold mb-0" style="font-family: var(--font-heading);" th:text="${book.id == null ? 'Thêm Sách Mới' : 'Cập Nhật Sách'}">Thêm Sách Mới</h3>
+      </div>
+
+      <form th:action="@{/admin/book-save}" method="post" th:object="${book}" enctype="multipart/form-data">
+        <input type="hidden" th:field="*{id}">
+        
+        <div class="row g-4">
+          <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-md p-4 mb-4">
+              <h6 class="fw-bold mb-4">Thông tin cơ bản</h6>
+              <div class="row g-3">
+                <div class="col-12">
+                  <label class="form-label small fw-bold text-muted">Tên sách (*)</label>
+                  <input type="text" class="form-control rounded-sm" th:field="*{title}" placeholder="Nhập tên sách..." required>
+                </div>
+                <div class="col-12">
+                  <label class="form-label small fw-bold text-muted">Mô tả chi tiết</label>
+                  <textarea class="form-control rounded-sm" th:field="*{description}" rows="6" placeholder="Nội dung mô tả..."></textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-md p-4 mb-4">
+              <h6 class="fw-bold mb-4">Giá & Kho</h6>
+              <div class="mb-3">
+                <label class="form-label small fw-bold text-muted">Giá bán ($) (*)</label>
+                <input type="number" step="0.01" class="form-control rounded-sm" th:field="*{price}" required>
+              </div>
+              <div class="mb-3">
+                <label class="form-label small fw-bold text-muted">Tồn kho (*)</label>
+                <input type="number" class="form-control rounded-sm" th:field="*{quantity}" required>
+              </div>
+              <div class="mb-3">
+                <label class="form-label small fw-bold text-muted">Thể loại (*)</label>
+                <select class="form-select rounded-sm" th:field="*{category.id}" required>
+                  <option value="">-- Chọn thể loại --</option>
+                  <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}"></option>
+                </select>
+              </div>
+              <div class="mb-3 form-check">
+                <input type="checkbox" class="form-check-input" th:field="*{isActive}" id="isActiveCheck">
+                <label class="form-check-label small fw-bold text-muted" for="isActiveCheck">Đang hoạt động</label>
+              </div>
+            </div>
+            
+            <div class="card border-0 shadow-sm rounded-md p-4 mb-4">
+              <h6 class="fw-bold mb-4">Ảnh bìa sách</h6>
+              
+              <div class="mb-3" th:if="${book.image != null}">
+                <img th:src="${book.image}" class="img-fluid rounded shadow-sm mb-2" alt="Current Image">
+                <p class="small text-muted">Ảnh hiện tại</p>
+              </div>
+              
+              <input type="file" name="imageFile" class="form-control rounded-sm" accept="image/*">
+              <p class="small text-muted mt-2 mb-0">(Khuyên dùng ảnh dọc 3:4. Bỏ trống nếu không muốn đổi ảnh)</p>
+            </div>
+            
+            <div class="d-grid gap-2">
+              <button type="submit" class="btn btn-primary py-2 fw-bold">Lưu & Đăng Sách</button>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+    </div>
+</body>
+</html>

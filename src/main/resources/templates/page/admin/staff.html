@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/admin-layout}">
+<head>
+    <title>Quản Lý Nhân Viên | Admin Lumina</title>
+</head>
+<body>
+    <div layout:fragment="content">
+
+    <div class="p-4 flex-grow-1">
+      
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold mb-0" style="font-family: var(--font-heading);">Quản Lý Nhân Viên</h3>
+        <a th:href="@{/admin/staff/form}" class="btn btn-primary shadow-sm btn-sm px-3"><i class="fa-solid fa-user-plus me-2"></i> Thêm Nhân Viên</a>
+      </div>
+
+      <form th:action="@{/admin/staff}" method="get" id="filterForm">
+      <div class="card border-0 shadow-sm rounded-md p-3 mb-4">
+        <div class="row g-3">
+          <div class="col-md-5">
+            <div class="input-group">
+              <span class="input-group-text bg-white"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
+              <input type="text" name="keyword" th:value="${keyword}" class="form-control border-start-0 ps-0" placeholder="Tìm theo tên, email nhân viên...">
+            </div>
+          </div>
+          <div class="col-md-3">
+            <select name="roleId" class="form-select">
+              <option value="" th:selected="${roleId == null or roleId == ''}">Vai trò: Tất cả (Bỏ lọc)</option>
+              <option value="STAFF" th:selected="${roleId == 'STAFF'}">Nhân viên</option>
+              <option value="ADMIN" th:selected="${roleId == 'ADMIN'}">Quản trị viên</option>
+            </select>
+          </div>
+          <div class="col-md-2">
+            <select name="isActive" class="form-select">
+              <option value="" th:selected="${isActive == null}">Trạng thái: Tất cả</option>
+              <option value="true" th:selected="${isActive != null and isActive == true}">Đang làm việc</option>
+              <option value="false" th:selected="${isActive != null and isActive == false}">Đã khóa</option>
+            </select>
+          </div>
+          <div class="col-md-2">
+            <button type="submit" class="btn btn-outline-secondary w-100">Lọc</button>
+          </div>
+        </div>
+      </div>
+      </form>
+      
+      <div class="card border-0 shadow-sm rounded-md overflow-hidden mb-4">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0" style="font-size: 0.9rem;">
+            <thead class="table-light text-muted">
+              <tr>
+                <th class="fw-medium py-3 ps-4" style="width: 50px;">
+                  <input class="form-check-input" type="checkbox">
+                </th>
+                <th class="fw-medium py-3">Nhân Viên</th>
+                <th class="fw-medium py-3">Vai Trò</th>
+                <th class="fw-medium py-3">Ngày Đăng Ký</th>
+                <th class="fw-medium py-3">Trạng Thái</th>
+                <th class="fw-medium py-3 pe-4 text-end">Hành Động</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="item : ${staffs.content}">
+                <td class="ps-4"><input class="form-check-input" type="checkbox"></td>
+                <td>
+                  <div class="d-flex align-items-center gap-3">
+                    <img th:src="@{'https://ui-avatars.com/api/?name=' + ${item.user.fullname} + '&background=f1f1f1'}" class="rounded-circle" width="40" height="40" alt="Avatar">
+                    <div>
+                      <h6 class="mb-0 fw-bold" th:text="${item.user.fullname}">Nguyễn Văn A</h6>
+                      <span class="text-muted small" th:text="${item.user.email}">nguyenvana@lumina.com</span>
+                    </div>
+                  </div>
+                </td>
+                <td class="fw-medium" th:classappend="${item.roleName == 'Quản trị viên' ? 'text-primary fw-bold' : ''}" th:text="${item.roleName}">Nhân viên</td>
+                <td class="text-muted" th:text="${item.user.createdAt != null ? #temporals.format(item.user.createdAt, 'dd/MM/yyyy') : ''}">15/01/2025</td>
+                <td>
+                  <span th:if="${item.user.isActive}" class="badge bg-success px-2 py-1 rounded-sm">Đang làm việc</span>
+                  <span th:unless="${item.user.isActive}" class="badge bg-danger px-2 py-1 rounded-sm">Đã khóa</span>
+                </td>
+                <td class="pe-4 text-end">
+                  <a th:href="@{'/admin/staff/form/' + ${item.user.id}}" class="btn btn-sm btn-outline-primary border-0" data-bs-toggle="tooltip" title="Chỉnh sửa"><i class="fa-solid fa-pen"></i></a>
+                  <form th:action="@{'/admin/users/' + ${item.user.id} + '/toggle-lock'}" method="post" class="d-inline">
+                    <input type="hidden" name="redirectUrl" th:value="@{'/admin/staff?keyword=' + (${keyword!=null?keyword:''}) + '&isActive=' + (${isActive!=null?isActive:''}) + '&roleId=' + (${roleId!=null?roleId:''}) + '&page=' + ${currentPage}}">
+                    <button type="submit" class="btn btn-sm border-0" th:classappend="${item.user.isActive ? 'btn-outline-warning' : 'btn-outline-success'}" data-bs-toggle="tooltip" th:title="${item.user.isActive ? 'Khóa Tài Khoản' : 'Mở Khóa'}">
+                      <i class="fa-solid" th:classappend="${item.user.isActive ? 'fa-lock' : 'fa-unlock'}"></i>
+                    </button>
+                  </form>
+                </td>
+              </tr>
+              <tr th:if="${staffs.content.isEmpty()}">
+                <td colspan="6" class="text-center py-4">Không tìm thấy nhân viên nào.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <nav th:if="${totalPages > 1}" aria-label="Page navigation" class="d-flex justify-content-between align-items-center">
+        <span class="text-muted small" th:text="'Hiển thị trang ' + (${currentPage + 1}) + ' trong số ' + ${totalPages} + ' trang'"></span>
+        <ul class="pagination pagination-sm mb-0">
+          <li class="page-item" th:classappend="${currentPage == 0 ? 'disabled' : ''}">
+            <a class="page-link border-0" th:href="@{/admin/staff(keyword=${keyword},isActive=${isActive},roleId=${roleId},page=${currentPage - 1})}">Trước</a>
+          </li>
+          <th:block th:each="i : ${#numbers.sequence(0, totalPages - 1)}">
+            <li class="page-item" th:classappend="${currentPage == i ? 'active' : ''}">
+              <a class="page-link border-0 mx-1 rounded-sm" th:classappend="${currentPage == i ? 'bg-primary text-white' : 'text-dark'}" th:href="@{/admin/staff(keyword=${keyword},isActive=${isActive},roleId=${roleId},page=${i})}" th:text="${i + 1}">1</a>
+            </li>
+          </th:block>
+          <li class="page-item" th:classappend="${currentPage == totalPages - 1 ? 'disabled' : ''}">
+            <a class="page-link border-0" th:href="@{/admin/staff(keyword=${keyword},isActive=${isActive},roleId=${roleId},page=${currentPage + 1})}">Sau</a>
+          </li>
+        </ul>
+      </nav>
+
+    </div>
+    </div>
+</body>
+</html>

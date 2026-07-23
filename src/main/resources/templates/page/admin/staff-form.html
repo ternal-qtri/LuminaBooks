@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/admin-layout}">
+<head>
+    <title th:text="${staffDto.id != null ? 'Cập Nhật Nhân Viên | Admin Lumina' : 'Thêm Nhân Viên | Admin Lumina'}">Quản Lý Nhân Viên</title>
+</head>
+<body>
+    <div layout:fragment="content">
+        <div class="p-4 flex-grow-1">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3 class="fw-bold mb-0" style="font-family: var(--font-heading);" th:text="${staffDto.id != null ? 'Cập Nhật Nhân Viên' : 'Thêm Nhân Viên Mới'}">Thêm Nhân Viên Mới</h3>
+                <a th:href="@{/admin/staff}" class="btn btn-outline-secondary shadow-sm btn-sm px-3"><i class="fa-solid fa-arrow-left me-2"></i> Quay Lại</a>
+            </div>
+
+            <div class="card border-0 shadow-sm rounded-md p-4 mb-4">
+                
+                <div th:if="${errorMessage}" class="alert alert-danger" role="alert" th:text="${errorMessage}">
+                    Đã có lỗi xảy ra
+                </div>
+
+                <form th:action="@{/admin/staff/save}" method="post" th:object="${staffDto}">
+                    <input type="hidden" th:field="*{id}">
+                    
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Tên đăng nhập <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" th:field="*{username}" placeholder="Nhập tên đăng nhập" required>
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Họ và tên <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" th:field="*{fullname}" placeholder="Nhập họ và tên" required>
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('fullname')}" th:errors="*{fullname}"></div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Email <span class="text-danger">*</span></label>
+                            <input type="email" class="form-control" th:field="*{email}" placeholder="Nhập địa chỉ email" required>
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Mật khẩu <span th:if="${staffDto.id == null}" class="text-danger">*</span></label>
+                            <input type="password" class="form-control" th:field="*{password}" placeholder="Nhập mật khẩu (để trống nếu không đổi)">
+                            <div class="form-text" th:if="${staffDto.id != null}">Nếu không muốn thay đổi mật khẩu, vui lòng để trống trường này.</div>
+                            <div class="form-text" th:if="${staffDto.id == null}">Nếu để trống, mật khẩu mặc định sẽ là 123456.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Vai trò <span class="text-danger">*</span></label>
+                            <select class="form-select" th:field="*{roleId}" required>
+                                <option value="STAFF">Nhân viên (STAFF)</option>
+                                <option value="ADMIN">Quản trị viên (ADMIN)</option>
+                            </select>
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('roleId')}" th:errors="*{roleId}"></div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Trạng thái <span class="text-danger">*</span></label>
+                            <select class="form-select" th:field="*{isActive}" required>
+                                <option value="true">Đang hoạt động</option>
+                                <option value="false">Đã khóa</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+                    
+                    <div class="text-end">
+                        <button type="submit" class="btn btn-primary px-4"><i class="fa-solid fa-save me-2"></i> Lưu Nhân Viên</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

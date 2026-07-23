@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/admin-layout}">
+<head>
+    <title>Quản Lý Khách Hàng | Admin Lumina</title>
+</head>
+<body>
+    <div layout:fragment="content">
+
+    <div class="p-4 flex-grow-1">
+      
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold mb-0" style="font-family: var(--font-heading);">Quản Lý Khách Hàng</h3>
+        <button class="btn btn-outline-secondary bg-white shadow-sm btn-sm px-3"><i class="fa-solid fa-download me-2"></i> Xuất Dữ Liệu</button>
+      </div>
+
+      <form th:action="@{/admin/users}" method="get" id="filterForm">
+      <div class="card border-0 shadow-sm rounded-md p-3 mb-4">
+        <div class="row g-3">
+          <div class="col-md-5">
+            <div class="input-group">
+              <span class="input-group-text bg-white"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
+              <input type="text" name="keyword" th:value="${keyword}" class="form-control border-start-0 ps-0" placeholder="Tìm theo tên, email, số điện thoại...">
+            </div>
+          </div>
+          <div class="col-md-3">
+            <select name="isActive" class="form-select">
+              <option value="" th:selected="${isActive == null}">Trạng thái tài khoản: Tất cả</option>
+              <option value="true" th:selected="${isActive != null and isActive == true}">Hoạt động</option>
+              <option value="false" th:selected="${isActive != null and isActive == false}">Bị khóa</option>
+            </select>
+          </div>
+          <div class="col-md-2">
+            <select name="sortBy" class="form-select">
+              <option value="totalOrders" th:selected="${sortBy == 'totalOrders'}">Số đơn hàng (Giảm dần)</option>
+              <option value="totalSpending" th:selected="${sortBy == 'totalSpending'}">Tổng chi tiêu (Giảm dần)</option>
+              <option value="user.createdAt" th:selected="${sortBy == 'user.createdAt'}">Đăng ký mới nhất</option>
+            </select>
+          </div>
+          <div class="col-md-2">
+            <button type="submit" class="btn btn-outline-secondary w-100">Lọc</button>
+          </div>
+        </div>
+      </div>
+      </form>
+      
+      <div class="card border-0 shadow-sm rounded-md overflow-hidden mb-4">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0" style="font-size: 0.9rem;">
+            <thead class="table-light text-muted">
+              <tr>
+                <th class="fw-medium py-3 ps-4" style="width: 50px;">
+                  <input class="form-check-input" type="checkbox">
+                </th>
+                <th class="fw-medium py-3">Khách Hàng</th>
+                <th class="fw-medium py-3">Ngày Đăng Ký</th>
+                <th class="fw-medium py-3">Số Đơn Hàng</th>
+                <th class="fw-medium py-3">Tổng Chi Tiêu</th>
+                <th class="fw-medium py-3">Trạng Thái</th>
+                <th class="fw-medium py-3 pe-4 text-end">Hành Động</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="item : ${users.content}">
+                <td class="ps-4"><input class="form-check-input" type="checkbox"></td>
+                <td>
+                  <div class="d-flex align-items-center gap-3">
+                    <img th:src="@{'https://ui-avatars.com/api/?name=' + ${item.user.fullname} + '&background=f1f1f1'}" class="rounded-circle" width="40" height="40" alt="Avatar">
+                    <div>
+                      <h6 class="mb-0 fw-bold" th:text="${item.user.fullname}">Nguyễn Văn A</h6>
+                      <span class="text-muted small" th:text="${item.user.email}">nguyenvana@gmail.com</span>
+                    </div>
+                  </div>
+                </td>
+                <td class="text-muted" th:text="${item.user.createdAt != null ? #temporals.format(item.user.createdAt, 'dd/MM/yyyy') : ''}">12/10/2026</td>
+                <td class="fw-bold" th:text="${item.totalOrders}">12</td>
+                <td class="fw-bold text-accent" th:text="${#numbers.formatDecimal(item.totalSpending, 1, 'POINT', 0, 'COMMA')} + ' đ'">$450.00</td>
+                <td>
+                  <span th:if="${item.user.isActive}" class="badge bg-success px-2 py-1 rounded-sm">Hoạt Động</span>
+                  <span th:unless="${item.user.isActive}" class="badge bg-danger px-2 py-1 rounded-sm">Bị Khóa</span>
+                </td>
+                <td class="pe-4 text-end">
+                  <button type="button" class="btn btn-sm btn-outline-primary border-0" data-bs-toggle="tooltip" title="Xem Chi Tiết" th:onclick="'showUserDetail(' + ${item.user.id} + ')'"><i class="fa-solid fa-eye"></i></button>
+                  <form th:action="@{'/admin/users/' + ${item.user.id} + '/toggle-lock'}" method="post" class="d-inline">
+                    <input type="hidden" name="redirectUrl" th:value="@{'/admin/users?keyword=' + (${keyword!=null?keyword:''}) + '&isActive=' + (${isActive!=null?isActive:''}) + '&sortBy=' + (${sortBy!=null?sortBy:'totalOrders'}) + '&page=' + ${currentPage}}">
+                    <button type="submit" class="btn btn-sm border-0" th:classappend="${item.user.isActive ? 'btn-outline-warning' : 'btn-outline-success'}" data-bs-toggle="tooltip" th:title="${item.user.isActive ? 'Khóa Tài Khoản' : 'Mở Khóa'}">
+                      <i class="fa-solid" th:classappend="${item.user.isActive ? 'fa-lock' : 'fa-unlock'}"></i>
+                    </button>
+                  </form>
+                </td>
+              </tr>
+              <tr th:if="${users.content.isEmpty()}">
+                <td colspan="7" class="text-center py-4">Không tìm thấy khách hàng nào.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      
+      <nav th:if="${totalPages > 1}" aria-label="Page navigation" class="d-flex justify-content-between align-items-center">
+        <span class="text-muted small" th:text="'Hiển thị trang ' + (${currentPage + 1}) + ' trong số ' + ${totalPages} + ' trang'"></span>
+        <ul class="pagination pagination-sm mb-0">
+          <li class="page-item" th:classappend="${currentPage == 0 ? 'disabled' : ''}">
+            <a class="page-link border-0" th:href="@{/admin/users(keyword=${keyword},isActive=${isActive},sortBy=${sortBy},page=${currentPage - 1})}">Trước</a>
+          </li>
+          <th:block th:each="i : ${#numbers.sequence(0, totalPages - 1)}">
+            <li class="page-item" th:classappend="${currentPage == i ? 'active' : ''}">
+              <a class="page-link border-0 mx-1 rounded-sm" th:classappend="${currentPage == i ? 'bg-primary text-white' : 'text-dark'}" th:href="@{/admin/users(keyword=${keyword},isActive=${isActive},sortBy=${sortBy},page=${i})}" th:text="${i + 1}">1</a>
+            </li>
+          </th:block>
+          <li class="page-item" th:classappend="${currentPage == totalPages - 1 ? 'disabled' : ''}">
+            <a class="page-link border-0" th:href="@{/admin/users(keyword=${keyword},isActive=${isActive},sortBy=${sortBy},page=${currentPage + 1})}">Sau</a>
+          </li>
+        </ul>
+      </nav>
+
+    </div>
+
+    <!-- User Detail Modal -->
+    <div class="modal fade" id="userDetailModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+          <div class="modal-header border-light">
+            <h5 class="modal-title fw-bold text-primary">Chi Tiết Khách Hàng</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body p-4">
+            <div class="text-center mb-4">
+              <img id="modalAvatar" src="" class="rounded-circle mb-2" width="80" height="80" alt="Avatar">
+              <h5 id="modalFullname" class="fw-bold mb-1"></h5>
+              <span id="modalEmail" class="text-muted"></span>
+            </div>
+            <table class="table table-borderless table-sm">
+              <tbody>
+                <tr>
+                  <td class="text-muted" style="width: 120px;">Điện thoại:</td>
+                  <td id="modalPhone" class="fw-medium"></td>
+                </tr>
+                <tr>
+                  <td class="text-muted">Địa chỉ:</td>
+                  <td id="modalAddress" class="fw-medium"></td>
+                </tr>
+                <tr>
+                  <td class="text-muted">Trạng thái:</td>
+                  <td id="modalStatus" class="fw-medium"></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="modal-footer border-light">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Đóng</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script th:inline="javascript">
+      function showUserDetail(id) {
+        fetch('/admin/users/' + id)
+          .then(response => response.json())
+          .then(data => {
+            document.getElementById('modalFullname').innerText = data.fullname || '';
+            document.getElementById('modalEmail').innerText = data.email || '';
+            document.getElementById('modalPhone').innerText = data.phone || 'Chưa cập nhật';
+            document.getElementById('modalAddress').innerText = data.address || 'Chưa cập nhật';
+            document.getElementById('modalAvatar').src = 'https://ui-avatars.com/api/?name=' + (data.fullname || 'User') + '&background=f1f1f1';
+            
+            const statusEl = document.getElementById('modalStatus');
+            if (data.isActive) {
+                statusEl.innerHTML = '<span class="badge bg-success">Hoạt Động</span>';
+            } else {
+                statusEl.innerHTML = '<span class="badge bg-danger">Bị Khóa</span>';
+            }
+            
+            var modal = new bootstrap.Modal(document.getElementById('userDetailModal'));
+            modal.show();
+          })
+          .catch(error => console.error('Error fetching user detail:', error));
+      }
+    </script>
+    </div>
+</body>
+</html>

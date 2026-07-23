@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+  layout:decorate="~{layout/auth-layout}">
+
+<head>
+  <title>Không Tìm Thấy Trang | Lumina</title>
+</head>
+
+<body class="bg-section d-flex align-items-center justify-content-center min-vh-100" layout:fragment="content">
+
+  <div class="container text-center">
+    <div class="d-flex flex-column align-items-center justify-content-center">
+      <h1 class="text-primary fw-bold mb-0" style="font-family: var(--font-heading); font-size: 150px; line-height: 1;">
+        404</h1>
+      <h3 class="editorial-title text-primary mb-3">Oops! Trang không tồn tại</h3>
+      <p class="text-muted mb-5 max-w-md mx-auto" style="max-width: 400px;">Có vẻ như cuốn sách bạn đang tìm kiếm không
+        có trong thư viện của chúng tôi, hoặc trang này đã bị xóa.</p>
+      <a th:href="@{/}"
+        class="btn btn-primary btn-lg rounded-sm px-5 py-3 fw-bold shadow-sm d-inline-flex align-items-center gap-2">
+        <i class="fa-solid fa-arrow-left"></i> Về Trang Chủ
+      </a>
+    </div>
+  </div>
+
+</body>
+
+</html>

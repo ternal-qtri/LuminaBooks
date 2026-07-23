@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/auth-layout}">
+<head>
+    <title>Đăng Nhập | Lumina</title>
+</head>
+<body>
+    <div layout:fragment="content">
+  <div class="container-fluid p-0">
+    <div class="row g-0 min-vh-100">
+      
+      
+      <div class="col-12 col-lg-6 d-flex flex-column p-4 p-md-5 overflow-auto" style="max-height: 100vh;">
+        
+        <div class="mb-auto">
+          <a th:href="@{/}" class="text-muted text-decoration-none small hover-primary transition-normal"><i class="fa-solid fa-arrow-left me-2"></i> Quay lại trang chủ</a>
+        </div>
+        
+        <div class="mx-auto w-100 my-5" style="max-width: 450px;">
+          <div class="text-center mb-5">
+            <h2 class="fw-bold mb-2" style="font-family: var(--font-heading); color: var(--text-primary);">Lumina<span class="text-accent">Sách</span></h2>
+            <h3 class="fw-bold text-dark mt-4 mb-2">Chào mừng trở lại!</h3>
+            <p class="text-muted">Vui lòng đăng nhập để tiếp tục.</p>
+          </div>
+          
+          <form th:action="@{/auth/login}" method="post">
+            <div th:if="${param.error}" class="alert alert-danger">Tên đăng nhập, email hoặc mật khẩu không đúng.</div>
+            <div th:if="${param.registered}" class="alert alert-success">Đăng ký thành công! Vui lòng đăng nhập.</div>
+            
+            <div class="mb-4">
+              <label class="form-label text-muted small fw-bold">Tên đăng nhập hoặc Email</label>
+              <input type="text" name="username" class="form-control rounded-sm p-3 bg-light border-0" placeholder="Nhập tên đăng nhập hoặc email" required autofocus>
+            </div>
+            <div class="mb-4">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <label class="form-label text-muted small fw-bold mb-0">Mật khẩu</label>
+                <a th:href="@{/auth/forgot-password}" class="text-primary small text-decoration-none fw-bold" style="color: var(--accent-hover) !important;">Quên mật khẩu?</a>
+              </div>
+              <input type="password" name="password" class="form-control rounded-sm p-3 bg-light border-0" placeholder="Nhập mật khẩu" required>
+            </div>
+            
+            <div class="form-check mb-4">
+              <input class="form-check-input" type="checkbox" name="remember-me" id="remember">
+              <label class="form-check-label text-muted small" for="remember">Ghi nhớ đăng nhập</label>
+            </div>
+            
+            <button type="submit" class="btn btn-primary w-100 py-3 fw-bold rounded-sm mb-4">Đăng Nhập</button>
+            
+            <div class="position-relative text-center mb-4">
+              <hr class="text-muted opacity-25">
+              <span class="bg-white px-3 position-absolute top-50 start-50 translate-middle text-muted small text-uppercase" style="letter-spacing: 1px;">Hoặc</span>
+            </div>
+            
+            <div class="row g-3 mb-4">
+              <div class="col-12">
+                <a th:href="@{/oauth2/authorization/google}" class="btn btn-outline-secondary w-100 py-2 fw-bold rounded-sm d-flex align-items-center justify-content-center gap-2 border-light text-dark bg-white shadow-sm text-decoration-none">
+                  <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg" width="16" alt="Google"> Đăng nhập với Google
+                </a>
+              </div>
+            </div>
+            
+          </form>
+          
+          <p class="text-center text-muted small mb-0 mt-5">
+            Chưa có tài khoản? <a th:href="@{/auth/register}" class="fw-bold text-decoration-none" style="color: var(--accent-hover);">Đăng ký ngay</a>
+          </p>
+        </div>
+        
+        <div class="mt-auto"></div>
+      </div>
+      
+      
+      <div class="col-lg-6 d-sm-none d-lg-block p-0" style="background: url('https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&q=80&w=1200&h=1600') center/cover no-repeat; min-height: 100vh;">
+      </div>
+      
+    </div>
+  </div>
+
+    </div>
+</body>
+</html>

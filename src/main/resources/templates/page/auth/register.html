@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/auth-layout}">
+<head>
+    <title>Đăng Ký | Lumina</title>
+</head>
+<body>
+    <div layout:fragment="content">
+  <div class="container-fluid p-0">
+    <div class="row g-0 min-vh-100">
+      
+      
+      <div class="col-12 col-lg-6 d-flex flex-column p-4 p-md-5 overflow-auto" style="max-height: 100vh;">
+        
+        <div class="mb-auto">
+          <a th:href="@{/}" class="text-muted text-decoration-none small hover-primary transition-normal"><i class="fa-solid fa-arrow-left me-2"></i> Quay lại trang chủ</a>
+        </div>
+        
+        <div class="mx-auto w-100 my-5" style="max-width: 450px;">
+          <div class="text-center mb-5">
+            <h2 class="fw-bold mb-2" style="font-family: var(--font-heading); color: var(--text-primary);">Lumina<span class="text-accent">Sách</span></h2>
+            <h3 class="fw-bold text-dark mt-4 mb-2">Tạo Tài Khoản!</h3>
+            <p class="text-muted">Đăng ký để trải nghiệm kho sách khổng lồ.</p>
+          </div>
+          
+          <form th:action="@{/auth/register}" th:object="${userDto}" method="post">
+            <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}">Lỗi</div>
+
+            <div class="mb-3">
+              <label class="form-label text-muted small fw-bold">Tên đăng nhập</label>
+              <input type="text" class="form-control rounded-sm p-3 bg-light border-0" placeholder="Nhập tên đăng nhập" th:field="*{username}" th:classappend="${#fields.hasErrors('username')} ? 'is-invalid' : ''">
+              <div class="invalid-feedback" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label text-muted small fw-bold">Họ và Tên</label>
+              <input type="text" class="form-control rounded-sm p-3 bg-light border-0" placeholder="Nhập họ tên của bạn" th:field="*{fullname}" th:classappend="${#fields.hasErrors('fullname')} ? 'is-invalid' : ''">
+              <div class="invalid-feedback" th:if="${#fields.hasErrors('fullname')}" th:errors="*{fullname}"></div>
+            </div>
+            
+            <div class="mb-3">
+              <label class="form-label text-muted small fw-bold">Email</label>
+              <input type="email" class="form-control rounded-sm p-3 bg-light border-0" placeholder="Nhập địa chỉ email" th:field="*{email}" th:classappend="${#fields.hasErrors('email')} ? 'is-invalid' : ''">
+              <div class="invalid-feedback" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+            </div>
+            
+            <div class="mb-4">
+              <label class="form-label text-muted small fw-bold">Mật khẩu</label>
+              <input type="password" class="form-control rounded-sm p-3 bg-light border-0" placeholder="Tạo mật khẩu" th:field="*{password}" th:classappend="${#fields.hasErrors('password')} ? 'is-invalid' : ''">
+              <div class="invalid-feedback" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+            </div>
+            
+            <button type="submit" class="btn btn-primary w-100 py-3 fw-bold rounded-sm mb-4">Đăng Ký</button>
+            
+            <div class="position-relative text-center mb-4">
+              <hr class="text-muted opacity-25">
+              <span class="bg-white px-3 position-absolute top-50 start-50 translate-middle text-muted small text-uppercase" style="letter-spacing: 1px;">Hoặc</span>
+            </div>
+            
+            <div class="row g-3 mb-4">
+              <div class="col-12">
+                <a th:href="@{/oauth2/authorization/google}" class="btn btn-outline-secondary w-100 py-2 fw-bold rounded-sm d-flex align-items-center justify-content-center gap-2 border-light text-dark bg-white shadow-sm text-decoration-none">
+                  <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg" width="16" alt="Google"> Đăng ký với Google
+                </a>
+              </div>
+            </div>
+            
+          </form>
+          
+          <p class="text-center text-muted small mb-0 mt-5">
+            Đã có tài khoản? <a th:href="@{/auth/login}" class="fw-bold text-decoration-none" style="color: var(--accent-hover);">Đăng nhập ngay</a>
+          </p>
+        </div>
+        
+        <div class="mt-auto"></div>
+      </div>
+      
+      
+      <div class="col-lg-6 d-sm-none d-lg-block p-0" style="background: url('https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&q=80&w=1200&h=1600') center/cover no-repeat; min-height: 100vh;">
+      </div>
+      
+    </div>
+  </div>
+
+    </div>
+</body>
+</html>
