@@ -25,6 +25,7 @@
           <form th:action="@{/auth/login}" method="post">
             <div th:if="${param.error}" class="alert alert-danger">Tên đăng nhập, email hoặc mật khẩu không đúng.</div>
             <div th:if="${param.registered}" class="alert alert-success">Đăng ký thành công! Vui lòng đăng nhập.</div>
+            <div th:if="${param.reset}" class="alert alert-success">Đổi mật khẩu thành công! Vui lòng đăng nhập bằng mật khẩu mới.</div>
             
             <div class="mb-4">
               <label class="form-label text-muted small fw-bold">Tên đăng nhập hoặc Email</label>

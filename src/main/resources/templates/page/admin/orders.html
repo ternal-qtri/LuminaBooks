@@ -38,7 +38,7 @@
           </div>
           <div class="col-md-3">
             <select class="form-select" name="status">
-              <option value="ALL" th:selected="${status == 'ALL' or status == null}">Trạng thái: Tất cả</option>
+              <option value="" th:selected="${status == null}">Trạng thái: Tất cả</option>
               <option value="PENDING" th:selected="${status == 'PENDING'}">Chờ xác nhận</option>
               <option value="PROCESSING" th:selected="${status == 'PROCESSING'}">Đang xử lý</option>
               <option value="SHIPPING" th:selected="${status == 'SHIPPING'}">Đang giao</option>
@@ -54,15 +54,12 @@
       </form>
       
       
-      <ul class="nav nav-tabs mb-4 border-light">
-        <li class="nav-item">
-          <a class="nav-link active text-primary fw-bold" href="#">Tất cả</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link text-muted" href="#">Chờ xác nhận <span class="badge bg-warning text-dark ms-1">12</span></a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link text-muted" href="#">Đang giao <span class="badge bg-primary ms-1">5</span></a>
+      <!-- Lối tắt lọc theo trạng thái -->
+      <ul class="nav nav-tabs mb-4 border-light"
+          th:with="tabs=${ {'', 'PENDING', 'SHIPPING'} }, labels=${ {'Tất cả', 'Chờ xác nhận', 'Đang giao'} }">
+        <li class="nav-item" th:each="tab, it : ${tabs}">
+          <a class="nav-link" th:href="@{/admin/orders(status=${tab})}" th:text="${labels[it.index]}"
+             th:classappend="${(status == null ? '' : status) == tab} ? 'active text-primary fw-bold' : 'text-muted'">Tab</a>
         </li>
       </ul>
 
@@ -104,11 +101,11 @@
                 <td class="fw-bold" th:text="${#numbers.formatDecimal(order.totalAmount, 1, 'POINT', 0, 'COMMA')} + ' đ'">70.500đ</td>
                 <td><span class="text-muted"><i class="fa-solid fa-money-bill-wave me-1 text-success"></i> COD</span></td>
                 <td>
-                    <span th:if="${order.status == 'PENDING'}" class="badge bg-secondary px-2 py-1 rounded-sm">Chờ Xác Nhận</span>
-                    <span th:if="${order.status == 'PROCESSING'}" class="badge bg-warning text-dark px-2 py-1 rounded-sm">Đang Xử Lý</span>
-                    <span th:if="${order.status == 'SHIPPING'}" class="badge bg-info text-dark px-2 py-1 rounded-sm">Đang Giao</span>
-                    <span th:if="${order.status == 'COMPLETED'}" class="badge bg-success px-2 py-1 rounded-sm">Hoàn Thành</span>
-                    <span th:if="${order.status == 'CANCELLED'}" class="badge bg-danger px-2 py-1 rounded-sm">Đã Hủy</span>
+                    <span th:if="${order.status.name() == 'PENDING'}" class="badge bg-secondary px-2 py-1 rounded-sm">Chờ Xác Nhận</span>
+                    <span th:if="${order.status.name() == 'PROCESSING'}" class="badge bg-warning text-dark px-2 py-1 rounded-sm">Đang Xử Lý</span>
+                    <span th:if="${order.status.name() == 'SHIPPING'}" class="badge bg-info text-dark px-2 py-1 rounded-sm">Đang Giao</span>
+                    <span th:if="${order.status.name() == 'COMPLETED'}" class="badge bg-success px-2 py-1 rounded-sm">Hoàn Thành</span>
+                    <span th:if="${order.status.name() == 'CANCELLED'}" class="badge bg-danger px-2 py-1 rounded-sm">Đã Hủy</span>
                 </td>
                 <td class="pe-4 text-end">
                   <a th:href="@{/admin/order-form/{id}(id=${order.id})}" class="btn btn-sm btn-outline-success border-0" data-bs-toggle="tooltip" title="Xem Chi Tiết / Cập Nhật"><i class="fa-solid fa-pen-to-square"></i></a>

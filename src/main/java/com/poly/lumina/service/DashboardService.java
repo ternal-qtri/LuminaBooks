@@ -3,71 +3,47 @@ package com.poly.lumina.service;
 import com.poly.lumina.dto.RevenueByCategory;
 import com.poly.lumina.dto.RevenueByMonth;
 import com.poly.lumina.entity.Order;
+import com.poly.lumina.entity.OrderStatus;
 import com.poly.lumina.repository.BookRepository;
 import com.poly.lumina.repository.OrderRepository;
 import com.poly.lumina.repository.UserRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
-import java.time.ZonedDateTime;
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class DashboardService {
 
-    @Autowired
-    private OrderRepository orderRepository;
+    private final OrderRepository orderRepository;
+    private final UserRepository userRepository;
+    private final BookRepository bookRepository;
 
-    @Autowired
-    private UserRepository userRepository;
-
-    @Autowired
-    private BookRepository bookRepository;
-
-    public BigDecimal getTotalRevenueCurrentMonth() {
-        ZonedDateTime start = ZonedDateTime.now().withDayOfMonth(1).withHour(0).withMinute(0).withSecond(0).withNano(0);
-        ZonedDateTime end = start.plusMonths(1).minusNanos(1);
-        return orderRepository.getTotalRevenueBetween("COMPLETED", start.toInstant(), end.toInstant());
+    public BigDecimal getRevenueThisMonth() {
+        return revenueOfMonth(firstDayOfThisMonth());
     }
 
     public double getRevenueGrowth() {
-        ZonedDateTime currentStart = ZonedDateTime.now().withDayOfMonth(1).withHour(0).withMinute(0).withSecond(0).withNano(0);
-        ZonedDateTime currentEnd = currentStart.plusMonths(1).minusNanos(1);
-        ZonedDateTime prevStart = currentStart.minusMonths(1);
-        ZonedDateTime prevEnd = currentStart.minusNanos(1);
-
-        BigDecimal current = orderRepository.getTotalRevenueBetween("COMPLETED", currentStart.toInstant(), currentEnd.toInstant());
-        BigDecimal prev = orderRepository.getTotalRevenueBetween("COMPLETED", prevStart.toInstant(), prevEnd.toInstant());
-
-        if (prev.compareTo(BigDecimal.ZERO) == 0) {
-            return current.compareTo(BigDecimal.ZERO) > 0 ? 100.0 : 0.0;
-        }
-        return current.subtract(prev).divide(prev, 3, java.math.RoundingMode.HALF_UP).doubleValue() * 100.0;
+        LocalDate thisMonth = firstDayOfThisMonth();
+        return growthPercent(revenueOfMonth(thisMonth), revenueOfMonth(thisMonth.minusMonths(1)));
     }
 
-    public long getTotalOrdersCurrentMonth() {
-        ZonedDateTime start = ZonedDateTime.now().withDayOfMonth(1).withHour(0).withMinute(0).withSecond(0).withNano(0);
-        ZonedDateTime end = start.plusMonths(1).minusNanos(1);
-        return orderRepository.countTotalOrdersBetween(start.toInstant(), end.toInstant());
+    public long getOrdersThisMonth() {
+        return ordersOfMonth(firstDayOfThisMonth());
     }
 
     public double getOrdersGrowth() {
-        ZonedDateTime currentStart = ZonedDateTime.now().withDayOfMonth(1).withHour(0).withMinute(0).withSecond(0).withNano(0);
-        ZonedDateTime currentEnd = currentStart.plusMonths(1).minusNanos(1);
-        ZonedDateTime prevStart = currentStart.minusMonths(1);
-        ZonedDateTime prevEnd = currentStart.minusNanos(1);
-
-        long current = orderRepository.countTotalOrdersBetween(currentStart.toInstant(), currentEnd.toInstant());
-        long prev = orderRepository.countTotalOrdersBetween(prevStart.toInstant(), prevEnd.toInstant());
-
-        if (prev == 0) {
-            return current > 0 ? 100.0 : 0.0;
-        }
-        return (double) (current - prev) / prev * 100.0;
+        LocalDate thisMonth = firstDayOfThisMonth();
+        return growthPercent(BigDecimal.valueOf(ordersOfMonth(thisMonth)),
+                BigDecimal.valueOf(ordersOfMonth(thisMonth.minusMonths(1))));
     }
 
     public long getTotalCustomers() {
@@ -79,19 +55,41 @@ public class DashboardService {
     }
 
     public List<RevenueByMonth> getRevenueLast6Months() {
-        ZonedDateTime now = ZonedDateTime.now();
-        ZonedDateTime start = now.minusMonths(5).withDayOfMonth(1).withHour(0).withMinute(0).withSecond(0).withNano(0);
-        return orderRepository.getRevenueByMonth(start.toInstant());
+        return orderRepository.getRevenueByMonth(toInstant(firstDayOfThisMonth().minusMonths(5)));
     }
 
-    public List<RevenueByCategory> getRevenueByCategoryCurrentMonth() {
+    public List<RevenueByCategory> getRevenueByCategoryThisMonth() {
         LocalDate now = LocalDate.now();
         return orderRepository.getRevenueByCategory(now.getMonthValue(), now.getYear());
     }
 
     public List<Order> getTodayOrders() {
-        ZonedDateTime startOfDay = ZonedDateTime.now().withHour(0).withMinute(0).withSecond(0).withNano(0);
-        ZonedDateTime endOfDay = startOfDay.plusDays(1).minusNanos(1);
-        return orderRepository.findTodayOrders(startOfDay.toInstant(), endOfDay.toInstant());
+        LocalDate today = LocalDate.now();
+        return orderRepository.findByCreatedAtBetweenOrderByCreatedAtDesc(toInstant(today), toInstant(today.plusDays(1)));
+    }
+
+    private BigDecimal revenueOfMonth(LocalDate firstDay) {
+        return orderRepository.sumRevenueBetween(OrderStatus.COMPLETED, toInstant(firstDay), toInstant(firstDay.plusMonths(1)));
+    }
+
+    private long ordersOfMonth(LocalDate firstDay) {
+        return orderRepository.countOrdersBetween(toInstant(firstDay), toInstant(firstDay.plusMonths(1)));
+    }
+
+    /** % tăng trưởng so với kỳ trước; kỳ trước bằng 0 thì trả 100% (nếu có phát sinh) hoặc 0%. */
+    private double growthPercent(BigDecimal current, BigDecimal previous) {
+        if (previous.signum() == 0) {
+            return current.signum() > 0 ? 100.0 : 0.0;
+        }
+        return current.subtract(previous).multiply(BigDecimal.valueOf(100))
+                .divide(previous, 1, RoundingMode.HALF_UP).doubleValue();
+    }
+
+    private LocalDate firstDayOfThisMonth() {
+        return LocalDate.now().withDayOfMonth(1);
+    }
+
+    private Instant toInstant(LocalDate date) {
+        return date.atStartOfDay(ZoneId.systemDefault()).toInstant();
     }
 }

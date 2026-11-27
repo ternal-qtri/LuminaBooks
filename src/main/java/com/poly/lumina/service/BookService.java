@@ -1,49 +1,87 @@
 package com.poly.lumina.service;
 
 import com.poly.lumina.entity.Book;
+import com.poly.lumina.exception.NotFoundException;
 import com.poly.lumina.repository.BookRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.util.Optional;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class BookService {
 
     private final BookRepository bookRepository;
     private final CloudinaryService cloudinaryService;
 
-    public BookService(BookRepository bookRepository, CloudinaryService cloudinaryService) {
-        this.bookRepository = bookRepository;
-        this.cloudinaryService = cloudinaryService;
+    @Transactional(readOnly = true)
+    public Page<Book> searchActiveBooks(String keyword, Integer categoryId,
+                                       BigDecimal minPrice, BigDecimal maxPrice, Pageable pageable) {
+        return bookRepository.findByFilters(true, normalize(keyword), categoryId, minPrice, maxPrice, pageable);
     }
 
-    public Page<Book> getBooks(String keyword, Integer categoryId, java.math.BigDecimal minPrice, java.math.BigDecimal maxPrice, Pageable pageable) {
-        String kw = (keyword != null && !keyword.trim().isEmpty()) ? keyword.trim() : null;
-        return bookRepository.findByFilters(kw, categoryId, minPrice, maxPrice, pageable);
+    @Transactional(readOnly = true)
+    public Page<Book> searchAllBooks(String keyword, Integer categoryId, Pageable pageable) {
+        return bookRepository.findByFilters(false, normalize(keyword), categoryId, null, null, pageable);
     }
 
-    public Book getBookById(Long id) {
-        Optional<Book> optional = bookRepository.findById(id);
-        return optional.orElse(null);
+    @Transactional(readOnly = true)
+    public Book getById(Long id) {
+        return bookRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Không tìm thấy sách #" + id));
     }
 
-    public Book saveBook(Book book, MultipartFile imageFile) throws IOException {
+    /** Sách đang bán, dùng cho trang khách (sách đã ẩn coi như không tồn tại). */
+    @Transactional(readOnly = true)
+    public Book getActiveById(Long id) {
+        Book book = getById(id);
+        if (!Boolean.TRUE.equals(book.getIsActive())) {
+            throw new NotFoundException("Sách #" + id + " không còn bán");
+        }
+        return book;
+    }
+
+    @Transactional(readOnly = true)
+    public List<Book> getTopSellingBooks(int limit) {
+        return bookRepository.findTopSellingBooks(PageRequest.of(0, limit)).getContent();
+    }
+
+    /** Thêm mới hoặc cập nhật. Khi sửa mà không chọn ảnh mới thì giữ ảnh cũ. */
+    @Transactional
+    public Book save(Book book, MultipartFile imageFile) throws IOException {
+        if (book.getId() != null) {
+            Book existing = getById(book.getId());
+            book.setImage(existing.getImage());
+            book.setCreatedAt(existing.getCreatedAt());
+        } else {
+            book.setCreatedAt(Instant.now());
+        }
+        if (book.getIsActive() == null) {
+            book.setIsActive(true);
+        }
         if (imageFile != null && !imageFile.isEmpty()) {
-            String imageUrl = cloudinaryService.uploadFileAndGetUrl(imageFile, "books");
-            book.setImage(imageUrl);
+            book.setImage(cloudinaryService.uploadFileAndGetUrl(imageFile, "books"));
         }
         return bookRepository.save(book);
     }
 
-    public void deleteBook(Long id) {
-        bookRepository.deleteById(id);
+    /** Ẩn sách thay vì xóa để không làm hỏng các đơn hàng cũ đang tham chiếu tới sách. */
+    @Transactional
+    public void hide(Long id) {
+        getById(id).setIsActive(false);
     }
 
-    public java.util.List<Book> getTopSellingBooks(int limit) {
-        return bookRepository.findTopSellingBooks(org.springframework.data.domain.PageRequest.of(0, limit)).getContent();
+    private String normalize(String keyword) {
+        return StringUtils.hasText(keyword) ? keyword.trim() : null;
     }
 }

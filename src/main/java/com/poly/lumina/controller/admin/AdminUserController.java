@@ -2,60 +2,83 @@ package com.poly.lumina.controller.admin;
 
 import com.poly.lumina.dto.CustomerAdminDTO;
 import com.poly.lumina.dto.StaffAdminDTO;
+import com.poly.lumina.dto.StaffDto;
 import com.poly.lumina.entity.User;
+import com.poly.lumina.exception.BusinessException;
 import com.poly.lumina.service.UserService;
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Optional;
+import java.time.Instant;
+import java.util.Set;
 
+/** Quản lý khách hàng và nhân viên (chỉ ADMIN, xem SecurityConfig). */
 @Controller
 @RequestMapping("/admin")
+@RequiredArgsConstructor
 public class AdminUserController {
 
-    @Autowired
-    private UserService userService;
+    private static final int PAGE_SIZE = 10;
+    private static final Set<String> CUSTOMER_SORTS = Set.of("totalOrders", "totalSpending");
+
+    private final UserService userService;
+
+    /** Thông tin khách hàng trả về cho popup chi tiết (không kèm mật khẩu). */
+    public record UserDetailResponse(Long id, String username, String fullname, String email,
+                                     String phone, String address, Boolean isActive, Instant createdAt) {
+        static UserDetailResponse from(User u) {
+            return new UserDetailResponse(u.getId(), u.getUsername(), u.getFullname(), u.getEmail(),
+                    u.getPhone(), u.getAddress(), u.getIsActive(), u.getCreatedAt());
+        }
+    }
 
     @GetMapping("/users")
-    public String users(
-            @RequestParam(required = false) String keyword,
-            @RequestParam(required = false) Boolean isActive,
-            @RequestParam(defaultValue = "totalOrders") String sortBy,
-            @RequestParam(defaultValue = "0") int page,
-            Model model) {
-
-        Sort sort = Sort.by(Sort.Direction.DESC, sortBy);
-        Pageable pageable = PageRequest.of(page, 10, sort);
-
-        Page<CustomerAdminDTO> customerPage = userService.getCustomersWithStats(keyword, isActive, pageable);
+    public String customers(@RequestParam(required = false) String keyword,
+                            @RequestParam(required = false) Boolean isActive,
+                            @RequestParam(defaultValue = "totalOrders") String sortBy,
+                            @RequestParam(defaultValue = "0") int page,
+                            Model model) {
+        String sortField = CUSTOMER_SORTS.contains(sortBy) ? sortBy : "totalOrders";
+        Page<CustomerAdminDTO> customerPage = userService.searchCustomers(keyword, isActive,
+                PageRequest.of(page, PAGE_SIZE, Sort.by(Sort.Direction.DESC, sortField)));
 
         model.addAttribute("users", customerPage);
         model.addAttribute("keyword", keyword);
         model.addAttribute("isActive", isActive);
-        model.addAttribute("sortBy", sortBy);
+        model.addAttribute("sortBy", sortField);
         model.addAttribute("currentPage", page);
         model.addAttribute("totalPages", customerPage.getTotalPages());
-
         return "page/admin/users";
     }
 
-    @GetMapping("/staff")
-    public String staff(
-            @RequestParam(required = false) String keyword,
-            @RequestParam(required = false) Boolean isActive,
-            @RequestParam(required = false) String roleId,
-            @RequestParam(defaultValue = "0") int page,
-            Model model) {
+    @GetMapping("/users/{id}")
+    @ResponseBody
+    public UserDetailResponse customerDetail(@PathVariable Long id) {
+        return UserDetailResponse.from(userService.getById(id));
+    }
 
-        Pageable pageable = PageRequest.of(page, 10);
-        Page<StaffAdminDTO> staffPage = userService.getStaffWithRole(keyword, isActive, roleId, pageable);
+    @PostMapping("/users/{id}/toggle-lock")
+    public String toggleLock(@PathVariable Long id,
+                             @RequestParam(defaultValue = "/admin/users") String redirectUrl) {
+        userService.toggleLock(id);
+        // Chỉ cho quay về trang quản trị nội bộ, tránh open redirect
+        return "redirect:" + (redirectUrl.startsWith("/admin/") ? redirectUrl : "/admin/users");
+    }
+
+    @GetMapping("/staff")
+    public String staff(@RequestParam(required = false) String keyword,
+                        @RequestParam(required = false) Boolean isActive,
+                        @RequestParam(required = false) String roleId,
+                        @RequestParam(defaultValue = "0") int page,
+                        Model model) {
+        Page<StaffAdminDTO> staffPage = userService.searchStaff(keyword, isActive, roleId, PageRequest.of(page, PAGE_SIZE));
 
         model.addAttribute("staffs", staffPage);
         model.addAttribute("keyword", keyword);
@@ -63,53 +86,31 @@ public class AdminUserController {
         model.addAttribute("roleId", roleId);
         model.addAttribute("currentPage", page);
         model.addAttribute("totalPages", staffPage.getTotalPages());
-
         return "page/admin/staff";
     }
 
-    @PostMapping("/users/{id}/toggle-lock")
-    public String toggleLockUser(@PathVariable Long id, @RequestParam(defaultValue = "/admin/users") String redirectUrl) {
-        userService.toggleLock(id);
-        return "redirect:" + redirectUrl;
-    }
-
-    @GetMapping("/users/{id}")
-    @ResponseBody
-    public ResponseEntity<User> getUserDetail(@PathVariable Long id) {
-        User user = userService.getUserById(id);
-        if (user != null) {
-            // Nullify password before sending to client for security
-            user.setPassword(null);
-            return ResponseEntity.ok(user);
-        }
-        return ResponseEntity.notFound().build();
-    }
-
     @GetMapping("/staff/form")
-    public String showAddStaffForm(Model model) {
-        model.addAttribute("staffDto", new com.poly.lumina.dto.StaffDto());
+    public String createStaffForm(Model model) {
+        model.addAttribute("staffDto", new StaffDto());
         return "page/admin/staff-form";
     }
 
     @GetMapping("/staff/form/{id}")
-    public String showEditStaffForm(@PathVariable Long id, Model model) {
-        com.poly.lumina.dto.StaffDto staffDto = userService.getStaffDtoById(id);
-        if (staffDto == null) {
-            return "redirect:/admin/staff?error=NotFound";
-        }
-        model.addAttribute("staffDto", staffDto);
+    public String editStaffForm(@PathVariable Long id, Model model) {
+        model.addAttribute("staffDto", userService.getStaffDto(id));
         return "page/admin/staff-form";
     }
 
     @PostMapping("/staff/save")
-    public String saveStaff(@jakarta.validation.Valid @ModelAttribute("staffDto") com.poly.lumina.dto.StaffDto staffDto, org.springframework.validation.BindingResult bindingResult, Model model) {
+    public String saveStaff(@Valid @ModelAttribute("staffDto") StaffDto staffDto,
+                            BindingResult bindingResult, Model model) {
         if (bindingResult.hasErrors()) {
             return "page/admin/staff-form";
         }
         try {
             userService.saveStaff(staffDto);
             return "redirect:/admin/staff?success=true";
-        } catch (RuntimeException e) {
+        } catch (BusinessException e) {
             model.addAttribute("errorMessage", e.getMessage());
             return "page/admin/staff-form";
         }

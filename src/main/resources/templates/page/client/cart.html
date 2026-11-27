@@ -42,7 +42,7 @@
                 0 đ
               </div>
               <div class="col-4 col-md-1 mt-3 mt-md-0 text-end">
-                <form th:action="@{'/cart/remove/' + ${item.bookId}}" method="get" class="m-0 p-0">
+                <form th:action="@{'/cart/remove/' + ${item.bookId}}" method="post" class="m-0 p-0">
                   <button class="btn btn-link text-muted p-0" type="submit" onclick="return confirm('Bạn có chắc muốn xóa sản phẩm này?')"><i class="fa-solid fa-trash-can"></i></button>
                 </form>
               </div>

@@ -2,23 +2,32 @@ package com.poly.lumina.controller.client;
 
 import com.poly.lumina.dto.CartItem;
 import com.poly.lumina.entity.Book;
+import com.poly.lumina.entity.Order;
+import com.poly.lumina.entity.User;
+import com.poly.lumina.exception.BusinessException;
+import com.poly.lumina.security.CustomUserDetails;
 import com.poly.lumina.service.BookService;
+import com.poly.lumina.service.OrderService;
 import com.poly.lumina.service.ShoppingCartService;
-import jakarta.servlet.http.HttpServletRequest;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.poly.lumina.service.UserService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.net.URI;
 
 @Controller
 @RequestMapping("/cart")
+@RequiredArgsConstructor
 public class CartController {
 
-    @Autowired
-    private ShoppingCartService cartService;
-
-    @Autowired
-    private BookService bookService;
+    private final ShoppingCartService cartService;
+    private final BookService bookService;
+    private final UserService userService;
+    private final OrderService orderService;
 
     @GetMapping
     public String cart(Model model) {
@@ -28,94 +37,82 @@ public class CartController {
     }
 
     @PostMapping("/add")
-    public String add(@RequestParam("bookId") Long bookId, @RequestParam(value = "quantity", defaultValue = "1") int quantity, HttpServletRequest request) {
-        Book book = bookService.getBookById(bookId);
-        if (book != null) {
-            CartItem item = new CartItem(book.getId(), book.getTitle(), book.getImage(), book.getPrice(), quantity);
-            cartService.add(item);
-        }
-        String referer = request.getHeader("Referer");
-        if (referer != null) {
-            return "redirect:" + referer;
-        }
-        return "redirect:/cart";
+    public String add(@RequestParam Long bookId,
+                      @RequestParam(defaultValue = "1") int quantity,
+                      @RequestHeader(value = "Referer", required = false) String referer) {
+        Book book = bookService.getActiveById(bookId);
+        cartService.add(new CartItem(book.getId(), book.getTitle(), book.getImage(), book.getPrice(), quantity));
+        return "redirect:" + backTo(referer);
     }
 
     @PostMapping("/update")
-    public String update(@RequestParam("bookId") Long bookId, @RequestParam("quantity") int quantity) {
+    public String update(@RequestParam Long bookId, @RequestParam int quantity) {
         cartService.update(bookId, quantity);
         return "redirect:/cart";
     }
 
-    @GetMapping("/remove/{bookId}")
-    public String remove(@PathVariable("bookId") Long bookId) {
+    @PostMapping("/remove/{bookId}")
+    public String remove(@PathVariable Long bookId) {
         cartService.remove(bookId);
         return "redirect:/cart";
     }
 
-    @Autowired
-    private com.poly.lumina.repository.UserRepository userRepository;
-
     @GetMapping("/checkout")
-    public String checkout(Model model, org.springframework.security.core.Authentication authentication, org.springframework.web.servlet.mvc.support.RedirectAttributes redirectAttributes) {
-        if (cartService.getItems().isEmpty()) {
-            redirectAttributes.addFlashAttribute("error", "Giỏ hàng đang trống");
-            return "redirect:/cart";
-        }
-        
-        if (authentication != null && authentication.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_STAFF") || a.getAuthority().equals("ROLE_ADMIN"))) {
-            redirectAttributes.addFlashAttribute("error", "Tài khoản quản trị không được phép mua hàng");
+    public String checkout(@AuthenticationPrincipal CustomUserDetails principal, Model model, RedirectAttributes ra) {
+        String error = checkoutError(principal);
+        if (error != null) {
+            ra.addFlashAttribute("error", error);
             return "redirect:/cart";
         }
 
-        if (authentication != null) {
-            String username = authentication.getName();
-            com.poly.lumina.entity.User user = userRepository.findByUsername(username).orElse(null);
-            if (user != null) {
-                model.addAttribute("phone", user.getPhone());
-                model.addAttribute("address", user.getAddress());
-                
-                String[] names = user.getFullname().split(" ", 2);
-                if (names.length > 1) {
-                    model.addAttribute("firstName", names[0]);
-                    model.addAttribute("lastName", names[1]);
-                } else {
-                    model.addAttribute("firstName", user.getFullname());
-                    model.addAttribute("lastName", "");
-                }
-                model.addAttribute("email", user.getEmail());
-            }
-        }
-
+        User user = userService.getById(principal.getId());
+        model.addAttribute("fullname", user.getFullname());
+        model.addAttribute("email", user.getEmail());
+        model.addAttribute("phone", user.getPhone());
+        model.addAttribute("address", user.getAddress());
         model.addAttribute("cartItems", cartService.getItems());
         model.addAttribute("totalAmount", cartService.getAmount());
         return "page/client/checkout";
     }
 
-    @Autowired
-    private com.poly.lumina.service.OrderService orderService;
-
     @PostMapping("/checkout")
-    public String processCheckout(@RequestParam("phone") String phone, @RequestParam("address") String address, org.springframework.security.core.Authentication authentication, org.springframework.web.servlet.mvc.support.RedirectAttributes redirectAttributes) {
-        if (cartService.getItems().isEmpty()) {
-            redirectAttributes.addFlashAttribute("error", "Giỏ hàng đang trống");
-            return "redirect:/cart";
-        }
-        
-        if (authentication != null && authentication.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_STAFF") || a.getAuthority().equals("ROLE_ADMIN"))) {
-            redirectAttributes.addFlashAttribute("error", "Tài khoản quản trị không được phép mua hàng");
+    public String placeOrder(@AuthenticationPrincipal CustomUserDetails principal,
+                             @RequestParam String phone,
+                             @RequestParam String address,
+                             RedirectAttributes ra) {
+        String error = checkoutError(principal);
+        if (error != null) {
+            ra.addFlashAttribute("error", error);
             return "redirect:/cart";
         }
 
-        if (authentication != null) {
-            String username = authentication.getName();
-            com.poly.lumina.entity.User user = userRepository.findByUsername(username).orElse(null);
-            if (user != null) {
-                orderService.placeOrder(user, phone, address, cartService.getItems(), cartService.getAmount());
-                cartService.clear();
-                return "redirect:/order-success";
-            }
+        try {
+            User user = userService.getById(principal.getId());
+            Order order = orderService.placeOrder(user, phone, address, cartService.getItems());
+            cartService.clear();
+            return "redirect:/order-success?orderId=" + order.getId();
+        } catch (BusinessException e) {
+            ra.addFlashAttribute("error", e.getMessage());
+            return "redirect:/cart";
         }
-        return "redirect:/auth/login";
+    }
+
+    private String checkoutError(CustomUserDetails principal) {
+        if (cartService.isEmpty()) return "Giỏ hàng đang trống";
+        if (principal.isStaff()) return "Tài khoản quản trị không được phép mua hàng";
+        return null;
+    }
+
+    /** Chỉ quay lại đường dẫn nội bộ (bỏ phần host) để tránh bị chuyển hướng sang trang lạ. */
+    private String backTo(String referer) {
+        if (referer == null) return "/cart";
+        try {
+            URI uri = URI.create(referer);
+            String path = uri.getRawPath();
+            if (path == null || !path.startsWith("/")) return "/cart";
+            return uri.getRawQuery() == null ? path : path + "?" + uri.getRawQuery();
+        } catch (IllegalArgumentException e) {
+            return "/cart";
+        }
     }
 }

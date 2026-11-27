@@ -1,0 +1,35 @@
+<!-- Menu tài khoản dùng chung. Tham số active: 'profile' | 'orders' | 'chat' -->
+<div class="col-lg-3" th:fragment="sidebar(active)">
+  <div class="card border-0 shadow-sm rounded-md p-4 sticky-top" style="top: 100px;">
+    <div class="text-center mb-4 border-bottom border-light pb-4">
+      <img th:src="@{https://ui-avatars.com/api/(name=${#authentication.principal.fullname}, background='000078', color='fff')}"
+           alt="Ảnh đại diện" class="rounded-circle mb-3" width="80" height="80">
+      <h5 class="fw-bold mb-1" th:text="${#authentication.principal.fullname}">Nguyễn Văn A</h5>
+      <p class="text-muted small mb-0" th:text="${#authentication.principal.user.email}">email@example.com</p>
+    </div>
+
+    <ul class="nav flex-column gap-2">
+      <li class="nav-item">
+        <a class="nav-link px-3 py-2 rounded-sm" th:href="@{/profile}"
+           th:classappend="${active == 'profile'} ? 'text-primary fw-bold bg-light' : 'text-muted'">
+          <i class="fa-regular fa-user me-2"></i> Hồ sơ cá nhân</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link px-3 py-2 rounded-sm" th:href="@{/my-orders}"
+           th:classappend="${active == 'orders'} ? 'text-primary fw-bold bg-light' : 'text-muted'">
+          <i class="fa-solid fa-box-open me-2"></i> Đơn hàng của tôi</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link px-3 py-2 rounded-sm" th:href="@{/chat-support}"
+           th:classappend="${active == 'chat'} ? 'text-primary fw-bold bg-light' : 'text-muted'">
+          <i class="fa-solid fa-comments me-2"></i> Trợ giúp &amp; Chat</a>
+      </li>
+      <li class="nav-item mt-3">
+        <form th:action="@{/auth/logout}" method="post" class="m-0">
+          <button type="submit" class="nav-link text-danger px-3 py-2 rounded-sm border-0 bg-transparent w-100 text-start">
+            <i class="fa-solid fa-arrow-right-from-bracket me-2"></i> Đăng xuất</button>
+        </form>
+      </li>
+    </ul>
+  </div>
+</div>

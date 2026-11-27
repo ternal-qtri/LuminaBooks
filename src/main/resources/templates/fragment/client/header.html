@@ -8,19 +8,17 @@
 
 
     <nav class="d-none d-md-flex gap-4">
-      <a th:href="@{/}" class="nav-link active fw-bold text-primary">Trang Chủ</a>
-      <a th:href="@{/catalog}" class="nav-link">Danh Mục</a>
-      <a href="#" class="nav-link">Thể Loại</a>
-      <a href="#" class="nav-link">Tác Giả</a>
-      <a href="#" class="nav-link">Về Chúng Tôi</a>
+      <a th:href="@{/}" class="nav-link fw-bold text-primary">Trang Chủ</a>
+      <a th:href="@{/catalog}" class="nav-link">Kho Sách</a>
+      <a th:href="@{/chat-support}" class="nav-link" sec:authorize="isAuthenticated()">Hỗ Trợ</a>
     </nav>
 
 
     <div class="d-flex align-items-center gap-md">
-      <div class="header-search d-md-block">
-        <input type="text" class="form-control" placeholder="Tìm kiếm sách...">
+      <form class="header-search d-md-block" th:action="@{/catalog}" method="get" role="search">
+        <input type="search" name="keyword" class="form-control" placeholder="Tìm kiếm sách..." th:value="${param.keyword}" aria-label="Tìm kiếm sách">
         <i class="fa-solid fa-magnifying-glass search-icon"></i>
-      </div>
+      </form>
 
       <div class="d-flex align-items-center gap-sm">
         <a th:href="@{/cart}" class="btn btn-outline-primary border-0 px-2 position-relative" data-bs-toggle="tooltip"
@@ -71,7 +69,6 @@
                 <span class="small text-muted mx-1" id="notifPageInfo">1 / 1</span>
                 <button class="btn btn-sm btn-outline-secondary border-0 px-2" id="nextNotifPage" disabled><i class="fa-solid fa-chevron-right"></i></button>
               </div>
-              <a href="#" class="text-primary text-decoration-none small fw-bold">Xem tất cả <i class="fa-solid fa-arrow-right ms-1"></i></a>
             </div>
           </div>
         </div>
@@ -98,7 +95,7 @@
                 nhân</a></li>
             <li><a class="dropdown-item py-2" th:href="@{/my-orders}"><i class="fa-solid fa-box-open me-2 text-muted"></i> Đơn hàng
                 của tôi</a></li>
-            <li sec:authorize="hasRole('ADMIN')">
+            <li sec:authorize="hasAnyRole('ADMIN', 'STAFF')">
               <a class="dropdown-item py-2" th:href="@{/admin/dashboard}">
                 <i class="fa-solid fa-gear me-2 text-primary"></i> Trang quản trị
               </a>
@@ -131,6 +128,10 @@
         const nextBtn = document.getElementById('nextNotifPage');
         const pageInfo = document.getElementById('notifPageInfo');
         
+        const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
+        const csrfToken = document.querySelector('meta[name="_csrf"]').content;
+        const escapeHtml = (text) => String(text).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+
         let currentPage = 0;
         const pageSize = 3;
         let totalPages = 0;
@@ -195,8 +196,8 @@
                   <i class="fa-solid ${icon}"></i>
                 </div>
                 <div>
-                  <p class="mb-1 fs-6 ${isReadClass}">${notif.title}</p>
-                  <p class="mb-1 small" style="line-height: 1.4; ${notif.isRead ? '' : 'color: #333; font-weight: 500;'}">${notif.content}</p>
+                  <p class="mb-1 fs-6 ${isReadClass}">${escapeHtml(notif.title)}</p>
+                  <p class="mb-1 small" style="line-height: 1.4; ${notif.isRead ? '' : 'color: #333; font-weight: 500;'}">${escapeHtml(notif.content)}</p>
                   <span class="text-primary small fw-medium" style="font-size: 0.75rem;">${dateStr}</span>
                 </div>
               </div>
@@ -214,9 +215,7 @@
                 // Mark as read API call
                 fetch(`/api/notifications/${id}/read`, {
                   method: 'POST',
-                  headers: {
-                    'Content-Type': 'application/json'
-                  }
+                  headers: { [csrfHeader]: csrfToken }
                 })
                 .then(res => {
                   if (res.ok) {

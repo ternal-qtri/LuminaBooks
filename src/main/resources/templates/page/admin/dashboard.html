@@ -135,11 +135,11 @@
                 <td class="fw-bold" th:text="${#numbers.formatDecimal(order.totalAmount, 1, 'POINT', 0, 'COMMA')} + ' đ'">300.000 đ</td>
                 <td>
                   <span class="badge px-2 py-1 rounded-sm"
-                        th:classappend="${order.status == 'COMPLETED' ? 'bg-success' : (order.status == 'PENDING' ? 'bg-warning text-dark' : 'bg-secondary')}"
-                        th:text="${order.status}">Đang Xử Lý</span>
+                        th:classappend="${order.status.name() == 'COMPLETED' ? 'bg-success' : (order.status.name() == 'PENDING' ? 'bg-warning text-dark' : 'bg-secondary')}"
+                        th:text="${order.status.label}">Đang Xử Lý</span>
                 </td>
                 <td class="pe-4 text-end">
-                  <a th:href="@{'/admin/orders/' + ${order.id}}" class="btn btn-sm btn-outline-secondary border-0"><i class="fa-solid fa-ellipsis-vertical"></i></a>
+                  <a th:href="@{'/admin/order-form/' + ${order.id}}" class="btn btn-sm btn-outline-secondary border-0"><i class="fa-solid fa-ellipsis-vertical"></i></a>
                 </td>
               </tr>
               <tr th:if="${#lists.isEmpty(todayOrders)}">
@@ -159,6 +159,7 @@
         /*<![CDATA[*/
         const revenueLast6Months = /*[[${revenueLast6Months}]]*/ [];
         const revenueByCategory = /*[[${revenueByCategory}]]*/ [];
+        const formatVnd = value => Number(value).toLocaleString('vi-VN') + ' đ';
         /*]]>*/
 
         document.addEventListener('DOMContentLoaded', function() {
@@ -173,7 +174,7 @@
                         data: {
                             labels: labels6M,
                             datasets: [{
-                                label: 'Doanh thu ($)',
+                                label: 'Doanh thu (VNĐ)',
                                 data: data6M,
                                 backgroundColor: '#000078',
                                 borderRadius: 4,
@@ -184,11 +185,15 @@
                             responsive: true,
                             maintainAspectRatio: false,
                             plugins: {
-                                legend: { display: false }
+                                legend: { display: false },
+                                tooltip: {
+                                    callbacks: { label: context => formatVnd(context.parsed.y) }
+                                }
                             },
                             scales: {
                                 y: {
                                     beginAtZero: true,
+                                    ticks: { callback: value => formatVnd(value) },
                                     grid: {
                                         color: 'rgba(0, 0, 0, 0.05)'
                                     }
@@ -234,7 +239,7 @@
                                                 label += ': ';
                                             }
                                             if (context.parsed !== null) {
-                                                label += new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(context.parsed);
+                                                label += formatVnd(context.parsed);
                                             }
                                             return label;
                                         }

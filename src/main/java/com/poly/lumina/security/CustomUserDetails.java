@@ -8,38 +8,42 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 
-import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Thông tin người dùng đang đăng nhập, dùng chung cho đăng nhập form và Google.
+ * Lấy trong controller bằng {@code @AuthenticationPrincipal CustomUserDetails principal}.
+ */
 @Getter
 public class CustomUserDetails implements UserDetails, OAuth2User {
 
-    private User user;
-    private List<UserRole> userRoles;
-    private Map<String, Object> attributes;
+    private final User user;
+    private final List<GrantedAuthority> authorities;
+    private final Map<String, Object> attributes;
 
     public CustomUserDetails(User user, List<UserRole> userRoles) {
-        this.user = user;
-        this.userRoles = userRoles;
+        this(user, userRoles, Map.of());
     }
 
     public CustomUserDetails(User user, List<UserRole> userRoles, Map<String, Object> attributes) {
         this.user = user;
-        this.userRoles = userRoles;
+        this.authorities = userRoles.stream()
+                .<GrantedAuthority>map(ur -> new SimpleGrantedAuthority("ROLE_" + ur.getRole().getId()))
+                .toList();
         this.attributes = attributes;
     }
 
-    @Override
-    public Collection<? extends GrantedAuthority> getAuthorities() {
-        List<GrantedAuthority> authorities = new ArrayList<>();
-        if (userRoles != null) {
-            for (UserRole userRole : userRoles) {
-                authorities.add(new SimpleGrantedAuthority("ROLE_" + userRole.getRole().getId()));
-            }
-        }
-        return authorities;
+    public Long getId() {
+        return user.getId();
+    }
+
+    public String getFullname() {
+        return user.getFullname();
+    }
+
+    public boolean isStaff() {
+        return authorities.stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN") || a.getAuthority().equals("ROLE_STAFF"));
     }
 
     @Override
@@ -53,36 +57,13 @@ public class CustomUserDetails implements UserDetails, OAuth2User {
     }
 
     @Override
-    public boolean isAccountNonExpired() {
-        return true;
-    }
-
-    @Override
-    public boolean isAccountNonLocked() {
-        return true;
-    }
-
-    @Override
-    public boolean isCredentialsNonExpired() {
-        return true;
-    }
-
-    @Override
     public boolean isEnabled() {
-        return user.getIsActive() != null ? user.getIsActive() : false;
+        return Boolean.TRUE.equals(user.getIsActive());
     }
 
-    @Override
-    public Map<String, Object> getAttributes() {
-        return attributes;
-    }
-
+    /** Tên định danh của OAuth2User; dùng username để thống nhất với đăng nhập form. */
     @Override
     public String getName() {
-        return user.getFullname();
-    }
-
-    public String getFullname() {
-        return user.getFullname();
+        return user.getUsername();
     }
 }

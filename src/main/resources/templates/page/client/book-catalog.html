@@ -24,6 +24,7 @@
   <section class="section-padding">
     <div class="container">
       <form th:action="@{/catalog}" method="GET" id="filterForm">
+        <input type="hidden" name="keyword" th:value="${currentKeyword}">
       <div class="row g-4">
 
         <aside class="col-lg-3">
@@ -89,13 +90,13 @@
           <nav class="mt-5" aria-label="Page navigation" th:if="${bookPage.totalPages > 1}">
             <ul class="pagination justify-content-center">
               <li class="page-item" th:classappend="${bookPage.first ? 'disabled' : ''}">
-                <a class="page-link border-0" th:classappend="${bookPage.first ? 'text-muted' : 'text-primary'}" th:href="@{/catalog(page=${bookPage.number - 1}, categoryId=${currentCategoryId}, minPrice=${currentMinPrice}, maxPrice=${currentMaxPrice}, sort=${currentSort})}" tabindex="-1"><i class="fa-solid fa-chevron-left"></i></a>
+                <a class="page-link border-0" th:classappend="${bookPage.first ? 'text-muted' : 'text-primary'}" th:href="@{/catalog(keyword=${currentKeyword}, page=${bookPage.number - 1}, categoryId=${currentCategoryId}, minPrice=${currentMinPrice}, maxPrice=${currentMaxPrice}, sort=${currentSort})}" tabindex="-1"><i class="fa-solid fa-chevron-left"></i></a>
               </li>
               <li class="page-item" th:each="i : ${#numbers.sequence(0, bookPage.totalPages - 1)}">
-                <a class="page-link border-0" th:classappend="${i == bookPage.number ? 'text-primary fw-bold' : 'text-muted'}" th:href="@{/catalog(page=${i}, categoryId=${currentCategoryId}, minPrice=${currentMinPrice}, maxPrice=${currentMaxPrice}, sort=${currentSort})}" th:text="${i + 1}">1</a>
+                <a class="page-link border-0" th:classappend="${i == bookPage.number ? 'text-primary fw-bold' : 'text-muted'}" th:href="@{/catalog(keyword=${currentKeyword}, page=${i}, categoryId=${currentCategoryId}, minPrice=${currentMinPrice}, maxPrice=${currentMaxPrice}, sort=${currentSort})}" th:text="${i + 1}">1</a>
               </li>
               <li class="page-item" th:classappend="${bookPage.last ? 'disabled' : ''}">
-                <a class="page-link border-0" th:classappend="${bookPage.last ? 'text-muted' : 'text-primary'}" th:href="@{/catalog(page=${bookPage.number + 1}, categoryId=${currentCategoryId}, minPrice=${currentMinPrice}, maxPrice=${currentMaxPrice}, sort=${currentSort})}"><i class="fa-solid fa-chevron-right"></i></a>
+                <a class="page-link border-0" th:classappend="${bookPage.last ? 'text-muted' : 'text-primary'}" th:href="@{/catalog(keyword=${currentKeyword}, page=${bookPage.number + 1}, categoryId=${currentCategoryId}, minPrice=${currentMinPrice}, maxPrice=${currentMaxPrice}, sort=${currentSort})}"><i class="fa-solid fa-chevron-right"></i></a>
               </li>
             </ul>
           </nav>

@@ -40,30 +40,4 @@ document.addEventListener('DOMContentLoaded', () => {
   if (typeof bootstrap !== 'undefined' && tooltipTriggerList.length > 0) {
     [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl));
   }
-
-  // Chat Widget Logic
-  const chatWidget = document.getElementById('chatWidget');
-  const chatToggleBtn = document.getElementById('chatToggleBtn');
-  const chatCloseBtn = document.getElementById('chatCloseBtn');
-
-  if (chatWidget && chatToggleBtn && chatCloseBtn) {
-    chatToggleBtn.addEventListener('click', () => {
-      chatWidget.classList.toggle('open');
-      const icon = chatToggleBtn.querySelector('i');
-      if (chatWidget.classList.contains('open')) {
-        icon.classList.remove('fa-comment-dots');
-        icon.classList.add('fa-xmark');
-      } else {
-        icon.classList.remove('fa-xmark');
-        icon.classList.add('fa-comment-dots');
-      }
-    });
-
-    chatCloseBtn.addEventListener('click', () => {
-      chatWidget.classList.remove('open');
-      const icon = chatToggleBtn.querySelector('i');
-      icon.classList.remove('fa-xmark');
-      icon.classList.add('fa-comment-dots');
-    });
-  }
 });

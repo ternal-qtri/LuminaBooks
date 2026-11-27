@@ -1,0 +1,28 @@
+package com.poly.lumina.security;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.messaging.Message;
+import org.springframework.messaging.simp.SimpMessageType;
+import org.springframework.security.authorization.AuthorizationManager;
+import org.springframework.security.config.annotation.web.socket.EnableWebSocketSecurity;
+import org.springframework.security.messaging.access.intercept.MessageMatcherDelegatingAuthorizationManager;
+
+/** Phân quyền cho tin nhắn STOMP (CSRF token bắt buộc khi CONNECT, lấy từ thẻ meta trong trang). */
+@Configuration
+@EnableWebSocketSecurity
+public class WebSocketSecurityConfig {
+
+    @Bean
+    public AuthorizationManager<Message<?>> messageAuthorizationManager(
+            MessageMatcherDelegatingAuthorizationManager.Builder messages) {
+        return messages
+                .nullDestMatcher().authenticated()
+                .simpTypeMatchers(SimpMessageType.UNSUBSCRIBE, SimpMessageType.DISCONNECT).permitAll()
+                .simpDestMatchers("/app/**").authenticated()
+                .simpSubscribeDestMatchers("/user/queue/chat").hasRole("USER")
+                .simpSubscribeDestMatchers("/topic/admin/**").hasAnyRole("ADMIN", "STAFF")
+                .anyMessage().denyAll()
+                .build();
+    }
+}

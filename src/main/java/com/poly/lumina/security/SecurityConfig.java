@@ -1,55 +1,48 @@
 package com.poly.lumina.security;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
-import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
-
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
 
-    @Autowired
-    private CustomUserDetailsService customUserDetailsService;
-
-    @Autowired
-    private CustomOAuth2UserService customOAuth2UserService;
-
     @Bean
-    public PasswordEncoder passwordEncoder() {
+    public static PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        http.csrf(csrf -> csrf.disable()) // Temporary disable for simplicity during dev, can be enabled later
+    public SecurityFilterChain filterChain(HttpSecurity http,
+                                           CustomUserDetailsService userDetailsService,
+                                           CustomOAuth2UserService oauth2UserService,
+                                           @Value("${REMEMBER_ME_KEY}") String rememberMeKey) throws Exception {
+        http
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/css/**", "/js/**", "/assets/**", "/images/**").permitAll()
-                .requestMatchers("/", "/auth/register", "/auth/login", "/catalog", "/book/**", "/404").permitAll()
-                .requestMatchers("/admin/**").hasRole("ADMIN")
+                .requestMatchers("/assets/**", "/images/**", "/error").permitAll()
+                .requestMatchers("/", "/index", "/home", "/catalog", "/book/**", "/cart", "/cart/add", "/cart/update", "/cart/remove/**").permitAll()
+                .requestMatchers("/auth/login", "/auth/register", "/auth/forgot-password", "/auth/reset-password").permitAll()
+                .requestMatchers("/admin/users/**", "/admin/staff/**").hasRole("ADMIN")
+                .requestMatchers("/admin/**").hasAnyRole("ADMIN", "STAFF")
                 .anyRequest().authenticated()
             )
             .formLogin(form -> form
                 .loginPage("/auth/login")
                 .loginProcessingUrl("/auth/login")
-                .defaultSuccessUrl("/", true)
+                .defaultSuccessUrl("/")
                 .failureUrl("/auth/login?error=true")
                 .permitAll()
             )
             .oauth2Login(oauth2 -> oauth2
                 .loginPage("/auth/login")
-                .userInfoEndpoint(userInfo -> userInfo
-                    .userService(customOAuth2UserService)
-                )
-                .defaultSuccessUrl("/", true)
+                .userInfoEndpoint(userInfo -> userInfo.userService(oauth2UserService))
+                .defaultSuccessUrl("/")
             )
             .logout(logout -> logout
                 .logoutUrl("/auth/logout")
@@ -57,10 +50,9 @@ public class SecurityConfig {
                 .permitAll()
             )
             .rememberMe(remember -> remember
-                .key("luminaSecretKey")
-                .rememberMeParameter("remember-me")
-                .userDetailsService(customUserDetailsService)
-                .tokenValiditySeconds(7 * 24 * 60 * 60) // 7 days
+                .key(rememberMeKey)
+                .userDetailsService(userDetailsService)
+                .tokenValiditySeconds(7 * 24 * 60 * 60)
             );
 
         return http.build();

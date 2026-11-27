@@ -10,6 +10,8 @@ import org.hibernate.annotations.Nationalized;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 
 @Getter
 @Setter
@@ -41,15 +43,20 @@ public class Order {
     @Column(name = "phone", nullable = false, length = 20)
     private String phone;
 
-    @Size(max = 50)
-    @Nationalized
+    @Enumerated(EnumType.STRING)
     @ColumnDefault("N'PENDING'")
     @Column(name = "status", length = 50)
-    private String status;
+    private OrderStatus status;
 
     @ColumnDefault("getdate()")
     @Column(name = "created_at")
     private Instant createdAt;
 
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
+    private List<OrderDetail> details = new ArrayList<>();
 
+    public void addDetail(OrderDetail detail) {
+        detail.setOrder(this);
+        details.add(detail);
+    }
 }

@@ -11,32 +11,8 @@
       <div class="row g-5">
         
         
-        <div class="col-lg-3">
-          <div class="card border-0 shadow-sm rounded-md p-4">
-            <div class="text-center mb-4 border-bottom border-light pb-4">
-              <div class="position-relative d-inline-block mb-3">
-                <img th:src="@{'https://ui-avatars.com/api/?name=' + ${user.fullname} + '&background=000078&color=fff'}" alt="User" class="rounded-circle" width="80" height="80">
-                <button class="btn btn-sm btn-primary rounded-circle position-absolute bottom-0 end-0" style="width: 28px; height: 28px; padding: 0;"><i class="fa-solid fa-camera small"></i></button>
-              </div>
-              <h5 class="fw-bold mb-1" th:text="${user.fullname}">Nguyễn Văn A</h5>
-              <p class="text-muted small mb-0">Thành viên thân thiết</p>
-            </div>
-            
-            <ul class="nav flex-column gap-2">
-              <li class="nav-item">
-                <a class="nav-link text-primary fw-bold bg-light px-3 py-2 rounded-sm" th:href="@{/profile}"><i class="fa-regular fa-user me-2"></i> Hồ sơ cá nhân</a>
-              </li>
-              <li class="nav-item">
-                <a class="nav-link text-muted px-3 py-2 rounded-sm" th:href="@{/my-orders}"><i class="fa-solid fa-box-open me-2"></i> Đơn hàng của tôi</a>
-              </li>
-              <li class="nav-item">
-                <a class="nav-link text-danger px-3 py-2 rounded-sm mt-3" th:href="@{/auth/logout}"><i class="fa-solid fa-arrow-right-from-bracket me-2"></i> Đăng xuất</a>
-              </li>
-            </ul>
-          </div>
-        </div>
-        
-        
+        <div th:replace="~{fragment/client/account-sidebar :: sidebar('profile')}"></div>
+
         <div class="col-lg-9">
           <h3 class="editorial-title mb-4">Thông Tin Cá Nhân</h3>
           

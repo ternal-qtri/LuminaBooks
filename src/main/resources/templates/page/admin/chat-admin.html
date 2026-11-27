@@ -1,155 +1,72 @@
 <!DOCTYPE html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/admin-layout}">
 <head>
-    <title>Hỗ Trợ Chat | Admin Lumina</title>
+  <title>Hỗ Trợ Chat | Admin Lumina</title>
 </head>
 <body>
-    <div layout:fragment="content">
+<div layout:fragment="content">
+  <div class="chat-wrapper" id="chatApp" data-mode="staff" th:attr="data-room-id=${currentRoom?.id}">
 
-    
-    <div class="chat-wrapper">
-      
-      
-      <div class="chat-list-panel">
-        <div class="p-3 border-bottom border-light">
-          <div class="input-group input-group-sm">
-            <span class="input-group-text bg-light border-0"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
-            <input type="text" class="form-control bg-light border-0 shadow-none" placeholder="Tìm đoạn chat...">
-          </div>
-        </div>
-        
-        <div class="flex-grow-1 overflow-auto">
-          
-          <div class="chat-user-item active d-flex gap-3">
-            <div class="position-relative">
-              <img src="https://ui-avatars.com/api/?name=Nguyen+Van+A&background=f1f1f1" class="rounded-circle" width="45" height="45" alt="A">
-              <span class="position-absolute bottom-0 end-0 border border-2 border-white bg-success rounded-circle" style="width: 12px; height: 12px;"></span>
-            </div>
-            <div class="flex-grow-1 overflow-hidden">
-              <div class="d-flex justify-content-between align-items-center mb-1">
-                <span class="fw-bold small text-truncate">Nguyễn Văn A</span>
-                <span class="text-muted" style="font-size: 0.65rem;">10:45 AM</span>
-              </div>
-              <p class="mb-1 text-muted small text-truncate fw-bold text-dark">Mình có thể áp dụng bổ sung...</p>
-              <div class="d-flex align-items-center gap-1 mt-1 text-muted" style="font-size: 0.65rem;">
-                <i class="fa-solid fa-headset text-primary"></i> <span class="fw-medium">Nguyễn Văn Nam</span>
-              </div>
-            </div>
-          </div>
-          
-          
-          <div class="chat-user-item d-flex gap-3 bg-light bg-opacity-50">
-            <div class="position-relative">
-              <img src="https://ui-avatars.com/api/?name=Tran+B&background=f1f1f1" class="rounded-circle" width="45" height="45" alt="B">
-              <span class="position-absolute bottom-0 end-0 border border-2 border-white bg-warning rounded-circle" style="width: 12px; height: 12px;"></span>
-            </div>
-            <div class="flex-grow-1 overflow-hidden">
-              <div class="d-flex justify-content-between align-items-center mb-1">
-                <span class="fw-bold small text-truncate">Trần Thị B</span>
-                <span class="text-primary fw-bold" style="font-size: 0.65rem;">09:12 AM</span>
-              </div>
-              <p class="mb-1 text-primary small text-truncate fw-bold">Sách này còn hàng không shop?</p>
-              <div class="d-flex align-items-center gap-1 mt-1 text-muted" style="font-size: 0.65rem;">
-                <i class="fa-solid fa-headset text-warning"></i> <span class="fw-medium">Chưa phân công</span>
-              </div>
-            </div>
-            <div class="d-flex align-items-center">
-              <span class="badge bg-danger rounded-pill">1</span>
-            </div>
-          </div>
-          
-          
-          <div class="chat-user-item d-flex gap-3">
-            <div class="position-relative">
-              <img src="https://ui-avatars.com/api/?name=Le+C&background=f1f1f1" class="rounded-circle" width="45" height="45" alt="C">
-            </div>
-            <div class="flex-grow-1 overflow-hidden">
-              <div class="d-flex justify-content-between align-items-center mb-1">
-                <span class="fw-bold small text-truncate">Lê Văn C</span>
-                <span class="text-muted" style="font-size: 0.65rem;">Hôm qua</span>
-              </div>
-              <p class="mb-1 text-muted small text-truncate">Cảm ơn shop nhiều nhé!</p>
-              <div class="d-flex align-items-center gap-1 mt-1 text-muted" style="font-size: 0.65rem;">
-                <i class="fa-solid fa-headset"></i> <span class="fw-medium">Trần Thị B</span>
-              </div>
-            </div>
-          </div>
-        </div>
+    <!-- Danh sách khách hàng đã nhắn -->
+    <div class="chat-list-panel">
+      <div class="p-3 border-bottom border-light fw-bold text-primary">
+        <i class="fa-solid fa-comments me-2"></i> Cuộc trò chuyện
       </div>
-      
-      
-      <div class="chat-main-panel">
-        
-        
-        <div class="bg-white p-3 border-bottom border-light d-flex justify-content-between align-items-center shadow-sm z-1">
-          <div class="d-flex align-items-center gap-3">
-            <img src="https://ui-avatars.com/api/?name=Nguyen+Van+A&background=f1f1f1" class="rounded-circle" width="40" height="40" alt="A">
-            <div>
-              <h6 class="mb-0 fw-bold">Nguyễn Văn A</h6>
-              <p class="mb-0 small text-success">Đang hoạt động</p>
-            </div>
+      <div class="flex-grow-1 overflow-auto">
+        <a th:each="room : ${rooms}" th:href="@{/admin/chat-admin(roomId=${room.id})}"
+           class="chat-user-item d-flex gap-3 align-items-center" th:attr="data-room=${room.id}"
+           th:classappend="${currentRoom != null and room.id == currentRoom.id} ? 'active'">
+          <img th:src="@{https://ui-avatars.com/api/(name=${room.customer.fullname}, background='f1f1f1')}"
+               class="rounded-circle" width="40" height="40" alt="">
+          <div class="flex-grow-1 overflow-hidden">
+            <div class="fw-bold small text-truncate" th:text="${room.customer.fullname}">Khách hàng</div>
+            <div class="text-muted small text-truncate" th:text="${room.customer.email}">email</div>
           </div>
-          <div class="d-flex align-items-center gap-4">
-            <div class="d-none d-md-flex flex-column align-items-end text-end border-end pe-4 border-light">
-              <span class="small text-muted mb-1">Nhân viên đang hỗ trợ:</span>
-              <div class="d-flex align-items-center gap-2">
-                <img src="https://ui-avatars.com/api/?name=NV+Nam&background=000078&color=fff" class="rounded-circle" width="24" height="24" alt="Staff">
-                <span class="fw-bold small text-primary">Nguyễn Văn Nam (CSKH)</span>
-              </div>
-            </div>
-            <div class="d-flex gap-2">
-              <button class="btn btn-sm btn-outline-secondary border-0" data-bs-toggle="tooltip" title="Đóng phiên chat"><i class="fa-solid fa-check-double text-success"></i></button>
-              <button class="btn btn-sm btn-outline-secondary border-0" data-bs-toggle="tooltip" title="Chuyển cho nhân viên khác"><i class="fa-solid fa-share"></i></button>
-              <button class="btn btn-sm btn-outline-secondary border-0"><i class="fa-solid fa-ellipsis-vertical"></i></button>
-            </div>
-          </div>
-        </div>
-        
-        
-        <div class="chat-messages d-flex flex-column gap-3">
-          
-          <div class="text-center text-muted small my-2">Hôm nay 10:42 AM</div>
-          
-          
-          <div class="d-flex gap-2 align-self-end flex-row-reverse">
-            <div class="bg-primary text-white p-3 rounded-md shadow-sm" style="max-width: 75%; border-bottom-right-radius: 4px;">
-              <p class="mb-1">Xin chào! Chào mừng bạn đến với Lumina. Chúng tôi có thể giúp gì cho bạn hôm nay?</p>
-              <span class="text-white-50 small d-block text-end" style="font-size: 0.7rem;">10:42 AM <i class="fa-solid fa-check-double ms-1"></i></span>
-            </div>
-          </div>
-          
-          
-          <div class="d-flex gap-2">
-            <img src="https://ui-avatars.com/api/?name=Nguyen+Van+A&background=f1f1f1" class="rounded-circle align-self-end mb-1" width="28" height="28" alt="User">
-            <div class="bg-white p-3 rounded-md shadow-sm border border-light" style="max-width: 75%; border-bottom-left-radius: 4px;">
-              <p class="mb-1 text-dark">Chào bạn, mình vừa đặt đơn hàng #ORD-98243 nhưng quên nhập mã giảm giá. Mình có thể áp dụng bổ sung được không?</p>
-              <span class="text-muted small" style="font-size: 0.7rem;">10:45 AM</span>
-            </div>
-          </div>
+          <span class="chat-unread badge bg-danger rounded-pill d-none">mới</span>
+        </a>
+        <p th:if="${#lists.isEmpty(rooms)}" class="text-muted small text-center p-4 mb-0">Chưa có khách hàng nào nhắn tin.</p>
+      </div>
+    </div>
 
-          
-          <div class="d-flex gap-2 flex-wrap mt-2">
-            <button class="btn btn-sm btn-outline-primary rounded-pill small">Chào bạn, đợi xíu để mình check nhé.</button>
-            <button class="btn btn-sm btn-outline-primary rounded-pill small">Rất tiếc đơn hàng đã đóng gói, không thể áp dụng thêm.</button>
-            <button class="btn btn-sm btn-outline-primary rounded-pill small">Yêu cầu hủy đơn #ORD-98243</button>
+    <!-- Khung chat của phòng đang chọn -->
+    <div class="chat-main-panel">
+      <th:block th:if="${currentRoom != null}">
+        <div class="bg-white p-3 border-bottom border-light d-flex align-items-center gap-3">
+          <img th:src="@{https://ui-avatars.com/api/(name=${currentRoom.customer.fullname}, background='f1f1f1')}"
+               class="rounded-circle" width="40" height="40" alt="">
+          <div>
+            <h6 class="mb-0 fw-bold" th:text="${currentRoom.customer.fullname}">Khách hàng</h6>
+            <p class="mb-0 small text-muted" th:text="${currentRoom.customer.email}">email</p>
           </div>
         </div>
-        
-        
+
+        <div class="chat-messages d-flex flex-column gap-3" id="chatMessages">
+          <p th:if="${#lists.isEmpty(messages)}" class="chat-empty text-center text-muted small my-auto">Chưa có tin nhắn.</p>
+          <th:block th:each="msg : ${messages}">
+                <div th:replace="~{fragment/chat-message :: bubble(${msg}, ${msg.fromStaff})}"></div>
+              </th:block>
+        </div>
+
         <div class="chat-input-area">
-          <form class="d-flex align-items-end gap-3">
-            <button type="button" class="btn btn-link text-muted p-2"><i class="fa-solid fa-paperclip fs-5"></i></button>
-            <div class="flex-grow-1 position-relative">
-              <textarea class="form-control rounded-md border border-light bg-light py-2 px-3 shadow-none" rows="2" placeholder="Nhập tin nhắn trả lời... (Nhấn Enter để gửi)"></textarea>
-              <button type="button" class="btn btn-link text-muted position-absolute bottom-0 end-0 p-2 me-1 mb-1"><i class="fa-regular fa-face-smile fs-5"></i></button>
-            </div>
-            <button type="button" class="btn btn-primary rounded-md d-flex align-items-center justify-content-center shadow-sm" style="width: 50px; height: 50px;"><i class="fa-solid fa-paper-plane fs-5"></i></button>
+          <form id="chatForm" class="d-flex align-items-end gap-3">
+            <textarea id="chatInput" rows="2" maxlength="1000" class="form-control rounded-md border border-light bg-light py-2 px-3 shadow-none flex-grow-1"
+                      placeholder="Nhập tin nhắn trả lời... (Enter để gửi)" aria-label="Tin nhắn"></textarea>
+            <button type="submit" class="btn btn-primary rounded-md d-flex align-items-center justify-content-center shadow-sm"
+                    style="width: 50px; height: 50px;" aria-label="Gửi"><i class="fa-solid fa-paper-plane fs-5"></i></button>
           </form>
         </div>
-        
+      </th:block>
+
+      <div th:if="${currentRoom == null}" class="m-auto text-muted text-center" id="chatMessages">
+        <i class="fa-regular fa-comments fs-1 mb-3 d-block"></i> Chọn một cuộc trò chuyện để bắt đầu.
       </div>
-      
     </div>
-    </div>
+  </div>
+</div>
+
+<th:block layout:fragment="scripts">
+  <script src="https://cdn.jsdelivr.net/npm/@stomp/stompjs@7/bundles/stomp.umd.min.js"></script>
+  <script th:src="@{/assets/js/chat.js}"></script>
+</th:block>
 </body>
 </html>

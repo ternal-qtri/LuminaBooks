@@ -1,112 +1,56 @@
 <!DOCTYPE html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/client-layout}">
 <head>
-    <title>Hỗ Trợ Trực Tuyến | Lumina</title>
+  <title>Hỗ Trợ Trực Tuyến | Lumina</title>
 </head>
 <body>
-    <div layout:fragment="content">
-
+<div layout:fragment="content">
   <section class="section-padding py-5">
     <div class="container">
       <div class="row g-5">
-        
-        
-        <div class="col-lg-3 d-sm-none d-lg-block">
-          <div class="card border-0 shadow-sm rounded-md p-4 sticky-top" style="top: 20px;">
-            <div class="text-center mb-4 border-bottom border-light pb-4">
-              <img src="https://ui-avatars.com/api/?name=User&background=000078&color=fff" alt="User" class="rounded-circle mb-3" width="80" height="80">
-              <h5 class="fw-bold mb-1">Nguyễn Văn A</h5>
-              <p class="text-muted small mb-0">Thành viên từ 2026</p>
-            </div>
-            
-            <ul class="nav flex-column gap-2">
-              <li class="nav-item">
-                <a class="nav-link text-muted px-3 py-2 rounded-sm" th:href="@{/profile}"><i class="fa-regular fa-user me-2"></i> Hồ sơ cá nhân</a>
-              </li>
-              <li class="nav-item">
-                <a class="nav-link text-muted px-3 py-2 rounded-sm" th:href="@{/my-orders}"><i class="fa-solid fa-box-open me-2"></i> Đơn hàng của tôi</a>
-              </li>
-              <li class="nav-item">
-                <a class="nav-link text-muted px-3 py-2 rounded-sm" th:href="@{/wishlist}"><i class="fa-regular fa-heart me-2"></i> Yêu thích</a>
-              </li>
-              <li class="nav-item">
-                <a class="nav-link text-primary fw-bold bg-light px-3 py-2 rounded-sm" th:href="@{/chat-support}"><i class="fa-solid fa-comments me-2"></i> Trợ giúp & Chat</a>
-              </li>
-              <li class="nav-item">
-                <a class="nav-link text-danger px-3 py-2 rounded-sm mt-3" th:href="@{/auth/login}"><i class="fa-solid fa-arrow-right-from-bracket me-2"></i> Đăng xuất</a>
-              </li>
-            </ul>
-          </div>
-        </div>
-        
-        
+
+        <div th:replace="~{fragment/client/account-sidebar :: sidebar('chat')}"></div>
+
         <div class="col-lg-9">
-          <div class="card border-0 shadow-sm rounded-md overflow-hidden chat-container-page">
-            
-            
+          <div class="card border-0 shadow-sm rounded-md overflow-hidden" id="chatApp" data-mode="customer">
+
             <div class="bg-primary text-white p-3 d-flex align-items-center gap-3">
-              <div class="position-relative">
-                <img src="https://ui-avatars.com/api/?name=Admin&background=fff&color=000078" class="rounded-circle" width="48" height="48" alt="Admin">
-                <span class="position-absolute bottom-0 end-0 border border-2 border-primary bg-success rounded-circle" style="width: 12px; height: 12px;"></span>
-              </div>
+              <img src="https://ui-avatars.com/api/?name=Lumina&background=fff&color=000078" class="rounded-circle" width="48" height="48" alt="Lumina">
               <div>
                 <h6 class="mb-0 fw-bold">Hỗ Trợ Khách Hàng Lumina</h6>
-                <p class="mb-0 small text-white-50">Đang hoạt động</p>
+                <p class="mb-0 small text-white-50">Nhân viên sẽ phản hồi bạn sớm nhất có thể</p>
               </div>
             </div>
 
-            
-            <div class="chat-messages-area d-flex flex-column gap-3">
-              
-              <div class="text-center text-muted small my-2">Hôm nay 10:42 AM</div>
-              
-              
-              <div class="d-flex gap-2">
-                <img src="https://ui-avatars.com/api/?name=Admin&background=fff&color=000078" class="rounded-circle align-self-end mb-1" width="28" height="28" alt="Admin">
-                <div class="bg-white p-3 rounded-md shadow-sm border border-light" style="max-width: 75%; border-bottom-left-radius: 4px;">
-                  <p class="mb-1 text-dark">Xin chào! Chào mừng bạn đến với Lumina. Chúng tôi có thể giúp gì cho bạn hôm nay?</p>
-                  <span class="text-muted small" style="font-size: 0.7rem;">10:42 AM</span>
-                </div>
-              </div>
-              
-              
-              <div class="d-flex gap-2 align-self-end flex-row-reverse">
-                <img src="https://ui-avatars.com/api/?name=User&background=000078&color=fff" class="rounded-circle align-self-end mb-1" width="28" height="28" alt="User">
-                <div class="bg-primary text-white p-3 rounded-md shadow-sm" style="max-width: 75%; border-bottom-right-radius: 4px;">
-                  <p class="mb-1">Chào bạn, mình vừa đặt đơn hàng #ORD-98243 nhưng quên nhập mã giảm giá. Mình có thể áp dụng bổ sung được không?</p>
-                  <span class="text-white-50 small d-block text-end" style="font-size: 0.7rem;">10:45 AM <i class="fa-solid fa-check-double ms-1"></i></span>
-                </div>
-              </div>
-
-              
-              <div class="d-flex gap-2">
-                <img src="https://ui-avatars.com/api/?name=Admin&background=fff&color=000078" class="rounded-circle align-self-end mb-1" width="28" height="28" alt="Admin">
-                <div class="bg-white p-3 rounded-md shadow-sm border border-light d-flex align-items-center gap-1" style="border-bottom-left-radius: 4px; height: 42px;">
-                  <span class="spinner-grow spinner-grow-sm text-primary" style="width: 6px; height: 6px;" role="status"></span>
-                  <span class="spinner-grow spinner-grow-sm text-primary" style="width: 6px; height: 6px; animation-delay: 0.2s;" role="status"></span>
-                  <span class="spinner-grow spinner-grow-sm text-primary" style="width: 6px; height: 6px; animation-delay: 0.4s;" role="status"></span>
-                </div>
-              </div>
-
+            <div class="chat-messages-area d-flex flex-column gap-3" id="chatMessages">
+              <p th:if="${#lists.isEmpty(messages)}" class="chat-empty text-center text-muted small my-auto">
+                Hãy gửi câu hỏi của bạn, chúng tôi luôn sẵn sàng hỗ trợ!
+              </p>
+              <th:block th:each="msg : ${messages}">
+                <div th:replace="~{fragment/chat-message :: bubble(${msg}, ${!msg.fromStaff})}"></div>
+              </th:block>
             </div>
 
-            
             <div class="chat-input-area">
-              <form class="d-flex align-items-center gap-3">
-                <button type="button" class="btn btn-link text-muted p-0"><i class="fa-solid fa-paperclip fs-5"></i></button>
-                <button type="button" class="btn btn-link text-muted p-0"><i class="fa-regular fa-face-smile fs-5"></i></button>
-                <input type="text" class="form-control rounded-sm border-0 bg-light py-2 px-3 flex-grow-1" placeholder="Nhập tin nhắn của bạn...">
-                <button type="button" class="btn btn-primary rounded-circle d-flex align-items-center justify-content-center shadow-sm" style="width: 42px; height: 42px;"><i class="fa-solid fa-paper-plane"></i></button>
+              <form id="chatForm" class="d-flex align-items-center gap-3">
+                <textarea id="chatInput" rows="1" maxlength="1000" class="form-control rounded-sm border-0 bg-light py-2 px-3 flex-grow-1"
+                          placeholder="Nhập tin nhắn của bạn... (Enter để gửi)" aria-label="Tin nhắn"></textarea>
+                <button type="submit" class="btn btn-primary rounded-circle d-flex align-items-center justify-content-center shadow-sm"
+                        style="width: 42px; height: 42px;" aria-label="Gửi"><i class="fa-solid fa-paper-plane"></i></button>
               </form>
             </div>
-            
+
           </div>
         </div>
 
       </div>
     </div>
   </section>
+</div>
 
-    </div>
+<th:block layout:fragment="scripts">
+  <script src="https://cdn.jsdelivr.net/npm/@stomp/stompjs@7/bundles/stomp.umd.min.js"></script>
+  <script th:src="@{/assets/js/chat.js}"></script>
+</th:block>
 </body>
 </html>

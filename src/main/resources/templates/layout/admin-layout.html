@@ -17,6 +17,11 @@
     <header th:replace="~{fragment/admin/topbar :: topbar}"></header>
 
     
+    <div class="px-4 pt-4" th:if="${successMsg != null or errorMsg != null}">
+      <div th:if="${successMsg}" class="alert alert-success mb-0" th:text="${successMsg}"></div>
+      <div th:if="${errorMsg}" class="alert alert-danger mb-0" th:text="${errorMsg}"></div>
+    </div>
+
     <div class="p-4" layout:fragment="content">
     </div>
   </main>

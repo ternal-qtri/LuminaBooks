@@ -1,83 +1,43 @@
 package com.poly.lumina.controller.client;
 
-import com.poly.lumina.entity.Notification;
-import com.poly.lumina.entity.User;
-import com.poly.lumina.repository.NotificationRepository;
-import com.poly.lumina.repository.UserRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.poly.lumina.dto.NotificationDto;
+import com.poly.lumina.security.CustomUserDetails;
+import com.poly.lumina.service.NotificationService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/notifications")
+@RequiredArgsConstructor
 public class NotificationRestController {
 
-    @Autowired
-    private NotificationRepository notificationRepository;
+    private final NotificationService notificationService;
 
-    @Autowired
-    private UserRepository userRepository;
+    /** Kết quả phân trang gọn cho JS ở header. */
+    public record NotificationPage(List<NotificationDto> content, int number, int totalPages) {
+    }
 
     @GetMapping
-    public ResponseEntity<?> getNotifications(Authentication authentication, 
-                                              @RequestParam(defaultValue = "0") int page,
-                                              @RequestParam(defaultValue = "3") int size) {
-        if (authentication == null) {
-            return ResponseEntity.status(401).body(Map.of("error", "Unauthorized"));
-        }
-        
-        Optional<User> userOpt = userRepository.findByUsername(authentication.getName());
-        if (userOpt.isEmpty()) {
-            return ResponseEntity.status(401).body(Map.of("error", "User not found"));
-        }
-        
-        Pageable pageable = PageRequest.of(page, size);
-        Page<Notification> notificationsPage = notificationRepository.findByUserOrderByCreatedAtDesc(userOpt.get(), pageable);
-        
-        return ResponseEntity.ok(notificationsPage);
+    public NotificationPage list(@AuthenticationPrincipal CustomUserDetails principal,
+                                 @RequestParam(defaultValue = "0") int page,
+                                 @RequestParam(defaultValue = "3") int size) {
+        Page<NotificationDto> result = notificationService.getForUser(principal.getId(), page, size);
+        return new NotificationPage(result.getContent(), result.getNumber(), result.getTotalPages());
     }
 
     @GetMapping("/unread-count")
-    public ResponseEntity<?> getUnreadCount(Authentication authentication) {
-        if (authentication == null) {
-            return ResponseEntity.status(401).body(Map.of("error", "Unauthorized"));
-        }
-        
-        Optional<User> userOpt = userRepository.findByUsername(authentication.getName());
-        if (userOpt.isEmpty()) {
-            return ResponseEntity.status(401).body(Map.of("error", "User not found"));
-        }
-        
-        long count = notificationRepository.countByUserAndIsReadFalse(userOpt.get());
-        return ResponseEntity.ok(Map.of("count", count));
+    public Map<String, Long> unreadCount(@AuthenticationPrincipal CustomUserDetails principal) {
+        return Map.of("count", notificationService.countUnread(principal.getId()));
     }
 
     @PostMapping("/{id}/read")
-    public ResponseEntity<?> markAsRead(@PathVariable Long id, Authentication authentication) {
-        if (authentication == null) {
-            return ResponseEntity.status(401).body(Map.of("error", "Unauthorized"));
-        }
-        
-        Optional<Notification> notifOpt = notificationRepository.findById(id);
-        if (notifOpt.isPresent()) {
-            Notification notification = notifOpt.get();
-            if (notification.getUser().getUsername().equals(authentication.getName())) {
-                notification.setIsRead(true);
-                notificationRepository.save(notification);
-                return ResponseEntity.ok(Map.of("success", true));
-            } else {
-                return ResponseEntity.status(403).body(Map.of("error", "Forbidden"));
-            }
-        }
-        
-        return ResponseEntity.status(404).body(Map.of("error", "Not found"));
+    public Map<String, Boolean> markAsRead(@PathVariable Long id, @AuthenticationPrincipal CustomUserDetails principal) {
+        notificationService.markAsRead(id, principal.getId());
+        return Map.of("success", true);
     }
 }

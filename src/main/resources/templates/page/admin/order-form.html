@@ -18,18 +18,16 @@
           
           <div class="card border-0 shadow-sm rounded-md p-4 mb-4">
             <h6 class="fw-bold mb-4">Cập Nhật Trạng Thái</h6>
-            <div th:if="${successMsg}" class="alert alert-success" th:text="${successMsg}"></div>
-            <div th:if="${errorMsg}" class="alert alert-danger" th:text="${errorMsg}"></div>
             
             <form th:action="@{|/admin/order/${order.id}/update-status|}" method="post">
                 <div class="mb-4">
                   <label class="form-label small fw-bold text-muted">Trạng thái hiện tại</label>
-                  <select name="status" id="orderStatusSelect" class="form-select rounded-sm border-warning text-dark bg-warning bg-opacity-10 py-2 fw-bold" th:disabled="${order.status == 'CANCELLED'}">
-                    <option value="PENDING" th:selected="${order.status == 'PENDING'}">Chờ xác nhận</option>
-                    <option value="PROCESSING" th:selected="${order.status == 'PROCESSING'}">Đang xử lý</option>
-                    <option value="SHIPPING" th:selected="${order.status == 'SHIPPING'}">Đang giao hàng</option>
-                    <option value="COMPLETED" th:selected="${order.status == 'COMPLETED'}">Hoàn thành</option>
-                    <option value="CANCELLED" th:selected="${order.status == 'CANCELLED'}">Đã hủy</option>
+                  <select name="status" id="orderStatusSelect" class="form-select rounded-sm border-warning text-dark bg-warning bg-opacity-10 py-2 fw-bold" th:disabled="${order.status.name() == 'CANCELLED'}">
+                    <option value="PENDING" th:selected="${order.status.name() == 'PENDING'}">Chờ xác nhận</option>
+                    <option value="PROCESSING" th:selected="${order.status.name() == 'PROCESSING'}">Đang xử lý</option>
+                    <option value="SHIPPING" th:selected="${order.status.name() == 'SHIPPING'}">Đang giao hàng</option>
+                    <option value="COMPLETED" th:selected="${order.status.name() == 'COMPLETED'}">Hoàn thành</option>
+                    <option value="CANCELLED" th:selected="${order.status.name() == 'CANCELLED'}">Đã hủy</option>
                   </select>
                 </div>
                 
@@ -38,7 +36,7 @@
                   <textarea name="cancelReason" class="form-control rounded-sm" rows="3" placeholder="Nhập lý do hủy đơn..."></textarea>
                 </div>
                 
-                <button type="submit" class="btn btn-primary px-4 fw-bold" th:disabled="${order.status == 'CANCELLED'}">Lưu Thay Đổi</button>
+                <button type="submit" class="btn btn-primary px-4 fw-bold" th:disabled="${order.status.name() == 'CANCELLED'}">Lưu Thay Đổi</button>
             </form>
           </div>
           <script>

@@ -18,13 +18,9 @@
             <div class="card border-light shadow-sm rounded-md p-4 mb-4">
               <h5 class="editorial-title mb-4">Địa Chỉ Giao Hàng</h5>
                 <div class="row g-3">
-                <div class="col-md-6">
-                  <label class="form-label text-muted small">Họ</label>
-                  <input type="text" class="form-control rounded-sm" placeholder="Nguyễn" th:value="${lastName}" readonly>
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label text-muted small">Tên</label>
-                  <input type="text" class="form-control rounded-sm" placeholder="Văn A" th:value="${firstName}" readonly>
+                <div class="col-12">
+                  <label class="form-label text-muted small">Họ và tên</label>
+                  <input type="text" class="form-control rounded-sm" th:value="${fullname}" readonly>
                 </div>
                 <div class="col-12">
                   <label class="form-label text-muted small">Địa chỉ Email</label>
@@ -32,11 +28,11 @@
                 </div>
                 <div class="col-12">
                   <label class="form-label text-muted small">Số điện thoại</label>
-                  <input type="text" class="form-control rounded-sm" name="phone" placeholder="0987654321" th:value="${phone}" required>
+                  <input type="text" class="form-control rounded-sm" name="phone" placeholder="0987654321" pattern="0[0-9]{9}" title="Số điện thoại gồm 10 số, bắt đầu bằng 0" th:value="${phone}" required>
                 </div>
                 <div class="col-12">
                   <label class="form-label text-muted small">Địa chỉ nhận hàng</label>
-                  <input type="text" class="form-control rounded-sm" name="address" placeholder="Số 123 Đường ABC, Phường X" th:value="${address}" required>
+                  <input type="text" class="form-control rounded-sm" name="address" placeholder="Số 123 Đường ABC, Phường X" maxlength="255" th:value="${address}" required>
                 </div>
               </div>
             </div>
@@ -45,42 +41,8 @@
           <div class="card border-light shadow-sm rounded-md p-4">
             <h5 class="editorial-title mb-4">Phương Thức Thanh Toán</h5>
             
-            <div class="form-check border rounded-sm p-3 mb-3 d-flex align-items-center gap-3">
-              <input class="form-check-input ms-0 mt-0" type="radio" name="paymentMethod" id="credit" checked>
-              <label class="form-check-label flex-grow-1 d-flex justify-content-between" for="credit">
-                <span class="fw-medium">Thẻ Tín Dụng</span>
-                <div>
-                  <i class="fa-brands fa-cc-visa text-primary ms-1 fs-5"></i>
-                  <i class="fa-brands fa-cc-mastercard text-primary ms-1 fs-5"></i>
-                </div>
-              </label>
-            </div>
-            
-            
-            <div class="bg-light p-4 rounded-sm border border-light mb-4">
-              <div class="row g-3">
-                <div class="col-12">
-                  <input type="text" class="form-control rounded-sm" placeholder="Số thẻ">
-                </div>
-                <div class="col-md-6">
-                  <input type="text" class="form-control rounded-sm" placeholder="Tháng/Năm (MM/YY)">
-                </div>
-                <div class="col-md-6">
-                  <input type="text" class="form-control rounded-sm" placeholder="Mã CVC">
-                </div>
-              </div>
-            </div>
-
-            <div class="form-check border rounded-sm p-3 d-flex align-items-center gap-3 mb-3">
-              <input class="form-check-input ms-0 mt-0" type="radio" name="paymentMethod" id="paypal">
-              <label class="form-check-label flex-grow-1 d-flex justify-content-between" for="paypal">
-                <span class="fw-medium">PayPal</span>
-                <i class="fa-brands fa-paypal text-primary fs-5"></i>
-              </label>
-            </div>
-
             <div class="form-check border rounded-sm p-3 d-flex align-items-center gap-3">
-              <input class="form-check-input ms-0 mt-0" type="radio" name="paymentMethod" id="cod">
+              <input class="form-check-input ms-0 mt-0" type="radio" name="paymentMethod" id="cod" checked>
               <label class="form-check-label flex-grow-1 d-flex justify-content-between" for="cod">
                 <span class="fw-medium">Thanh toán khi nhận hàng (COD)</span>
                 <i class="fa-solid fa-money-bill-wave text-primary fs-5"></i>

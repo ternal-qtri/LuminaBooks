@@ -9,39 +9,25 @@
           </a>
           <p class="text-white-50 mb-4 pe-lg-5">Một thư viện và nhà sách hiện đại được thiết kế dành cho những độc giả
             thanh lịch. Chúng tôi mang những câu chuyện hay nhất thế giới đến tay bạn.</p>
-          <div class="d-flex">
-            <a href="#" class="social-icon"><i class="fa-brands fa-twitter"></i></a>
-            <a href="#" class="social-icon"><i class="fa-brands fa-facebook-f"></i></a>
-            <a href="#" class="social-icon"><i class="fa-brands fa-instagram"></i></a>
-          </div>
         </div>
 
         <div class="col-6 col-lg-2">
           <h5>Khám Phá</h5>
-          <a href="#" class="footer-link">Trang Chủ</a>
+          <a th:href="@{/}" class="footer-link">Trang Chủ</a>
           <a th:href="@{/catalog}" class="footer-link">Kho Sách</a>
-          <a href="#" class="footer-link">Tác Giả</a>
-          <a href="#" class="footer-link">Thể Loại</a>
-          <a href="#" class="footer-link">Blog</a>
         </div>
 
         <div class="col-6 col-lg-2">
-          <h5>Hỗ Trợ</h5>
-          <a href="#" class="footer-link">Câu Hỏi Thường Gặp</a>
-          <a href="#" class="footer-link">Giao Hàng</a>
-          <a href="#" class="footer-link">Đổi Trả</a>
-          <a href="#" class="footer-link">Liên Hệ</a>
-          <a href="#" class="footer-link">Chính Sách Bảo Mật</a>
+          <h5>Tài Khoản</h5>
+          <a th:href="@{/my-orders}" class="footer-link">Đơn Hàng Của Tôi</a>
+          <a th:href="@{/chat-support}" class="footer-link">Hỗ Trợ &amp; Chat</a>
+          <a th:href="@{/profile}" class="footer-link">Hồ Sơ Cá Nhân</a>
         </div>
 
         <div class="col-lg-4">
-          <h5>Đăng Ký Nhận Tin</h5>
-          <p class="text-white-50 mb-3">Đăng ký để nhận thông tin cập nhật, ưu đãi độc quyền và nhiều hơn nữa.</p>
-          <div class="input-group">
-            <input type="email" class="form-control rounded-sm border-0" placeholder="Nhập email của bạn"
-              aria-label="Email">
-            <button class="btn btn-accent rounded-sm px-4" type="button">Đăng Ký</button>
-          </div>
+          <h5>Liên Hệ</h5>
+          <p class="text-white-50 mb-2"><i class="fa-solid fa-truck-fast me-2"></i> Thanh toán khi nhận hàng (COD)</p>
+          <p class="text-white-50 mb-0"><i class="fa-solid fa-comments me-2"></i> Hỗ trợ trực tuyến qua mục Chat</p>
         </div>
       </div>
 
@@ -49,11 +35,6 @@
         class="border-top border-secondary pt-4 d-flex flex-column flex-md-row justify-content-between align-items-center"
         style="border-color: rgba(255,255,255,0.1) !important;">
         <p class="text-white-50 small mb-0">&copy; 2026 Lumina Books. Đã đăng ký bản quyền.</p>
-        <div class="d-flex gap-3 mt-3 mt-md-0">
-          <i class="fa-brands fa-cc-visa text-white-50 fs-4"></i>
-          <i class="fa-brands fa-cc-mastercard text-white-50 fs-4"></i>
-          <i class="fa-brands fa-cc-paypal text-white-50 fs-4"></i>
-        </div>
       </div>
     </div>
   </footer>

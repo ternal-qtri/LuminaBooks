@@ -1,0 +1,8 @@
+<!-- Một bong bóng tin nhắn. mine = true nếu là tin của người đang xem trang (phải khớp với chat.js) -->
+<div th:fragment="bubble(msg, mine)" class="d-flex" th:classappend="${mine} ? 'justify-content-end' : 'justify-content-start'">
+  <div class="chat-bubble" th:classappend="${mine} ? 'chat-bubble-mine' : 'chat-bubble-other'">
+    <div th:unless="${mine}" class="small fw-bold mb-1" th:text="${msg.senderName}">Tên</div>
+    <p class="mb-1" th:text="${msg.message}">Nội dung</p>
+    <span class="chat-time" th:text="${msg.time}">10:00</span>
+  </div>
+</div>

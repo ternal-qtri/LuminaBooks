@@ -62,7 +62,7 @@
                   </div>
                 </td>
                 <td th:text="${book.category.name}">Tiểu thuyết</td>
-                <td class="fw-bold" th:text="${'$' + book.price}">$24.00</td>
+                <td class="fw-bold" th:text="${#numbers.formatDecimal(book.price, 1, 'POINT', 0, 'COMMA')} + ' đ'">100.000 đ</td>
                 <td>
                   <span th:if="${book.quantity > 0}" th:text="${book.quantity}">145</span>
                   <span th:if="${book.quantity <= 0}" class="text-danger fw-bold">0</span>
@@ -73,7 +73,10 @@
                 </td>
                 <td class="pe-4 text-end">
                   <a th:href="@{/admin/book-form/{id}(id=${book.id})}" class="btn btn-sm btn-outline-primary border-0 me-1"><i class="fa-solid fa-pen"></i></a>
-                  <a th:href="@{/admin/book-delete/{id}(id=${book.id})}" onclick="return confirm('Xóa sách này?')" class="btn btn-sm btn-outline-danger border-0"><i class="fa-solid fa-trash"></i></a>
+                  <form th:if="${book.isActive}" th:action="@{/admin/book-delete/{id}(id=${book.id})}" method="post" class="d-inline"
+                        onsubmit="return confirm('Ẩn sách này khỏi cửa hàng?')">
+                    <button type="submit" class="btn btn-sm btn-outline-danger border-0" title="Ẩn sách"><i class="fa-solid fa-eye-slash"></i></button>
+                  </form>
                 </td>
               </tr>
               <tr th:if="${bookPage.empty}">

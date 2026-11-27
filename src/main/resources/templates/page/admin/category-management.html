@@ -47,11 +47,10 @@
                           data-bs-toggle="modal" data-bs-target="#addCategoryModal">
                     <i class="fa-solid fa-pen"></i> Sửa
                   </button>
-                  <a th:href="@{/admin/category-delete/{id}(id=${cat.id})}" 
-                     class="btn btn-sm btn-outline-danger" 
-                     onclick="return confirm('Bạn có chắc chắn muốn xóa thể loại này?');">
-                    <i class="fa-solid fa-trash"></i> Xóa
-                  </a>
+                  <form th:action="@{/admin/category-delete/{id}(id=${cat.id})}" method="post" class="d-inline"
+                        onsubmit="return confirm('Bạn có chắc chắn muốn xóa thể loại này?');">
+                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash"></i> Xóa</button>
+                  </form>
                 </td>
               </tr>
               <tr th:if="${categoryPage.empty}">
